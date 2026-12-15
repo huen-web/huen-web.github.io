@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Wärmeschutz · Übungsseite</title>
+<style>
+:root{
+  --bg:#f8f3ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#be123c;--acc2:#9f1239;--accSoft:#ffe8ec;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f8f3efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:130px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+.cheat td:first-child{width:46%}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "waermeschutz-ing-v1",
+  subject: "Bauphysik · Ingenieurwissenschaften",
+  title: "Wärmeschutz",
+  intro: "Von λ über den U-Wert bis zum Temperaturverlauf und Wärmeverlust: Trainiere Schritt für Schritt – mit Tipps, Erklärungen und Abzeichen. Rechenwerte: Rsi = 0,13 und Rse = 0,04 m²·K/W (Wand), wenn nichts anderes angegeben ist. Dezimalzahlen mit Komma oder Punkt eingeben. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Herr H",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Begriffe und einfache Formeln",       xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Typische Rechnungen an der Außenwand", xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Mehrschichtig, mehrstufig, knifflig",  xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"lambda", icon:"🧱", title:"Baustoffe & λ-Wert", sub:"Wärmeleitfähigkeit · Dämmstoffe",
+      basis:[
+        {type:"choice", q:"Welche Einheit hat die Wärmeleitfähigkeit λ?", options:["W/(m·K)","W/(m²·K)","m²·K/W"], a:0, hint:"λ bezieht sich auf 1 m Dicke, nicht auf 1 m² Fläche allein.", explain:"λ in W/(m·K): Wärmestrom durch 1 m² eines 1 m dicken Stoffs bei 1 K Temperaturdifferenz."},
+        {type:"truefalse", q:"Je kleiner λ, desto besser dämmt der Baustoff.", a:true, hint:"λ beschreibt, wie gut ein Stoff Wärme LEITET.", explain:"Kleines λ = wenig Wärmeleitung = gute Dämmwirkung."},
+        {type:"choice", q:"Welcher Baustoff ist ein Dämmstoff?", options:["Stahlbeton","Mineralwolle","Kalksandstein"], a:1, hint:"Gesucht ist der Stoff mit dem kleinsten λ.", explain:"Mineralwolle hat λ ≈ 0,035 W/(m·K) – Stahlbeton ≈ 2,3, Kalksandstein ≈ 0,99."},
+        {type:"gap", q:"Die Wärmeleitfähigkeit wird mit dem griechischen Buchstaben ___ bezeichnet.", a:["λ","lambda","Lambda"], hint:"Ausgesprochen: „Lambda“.", explain:"Formelzeichen der Wärmeleitfähigkeit: λ (Lambda)."},
+        {type:"truefalse", q:"Stahl leitet Wärme schlechter als Holz.", a:false, hint:"Denk an einen Metalllöffel in heißem Tee.", explain:"Stahl: λ ≈ 50 W/(m·K), Nadelholz: λ ≈ 0,13 W/(m·K). Stahl leitet rund 400-mal besser."},
+        {type:"sort", q:"Sortiere von gut dämmend (kleines λ) nach schlecht dämmend (großes λ).", items:["Mineralwolle","Nadelholz","Stahlbeton","Stahl"], hint:"Dämmstoff zuerst, Metall zuletzt.", explain:"0,035 < 0,13 < 2,3 < 50 W/(m·K)."}
+      ],
+      standard:[
+        {type:"choice", q:"Typischer Bemessungswert λ von Mineralwolle:", options:["0,035 W/(m·K)","0,35 W/(m·K)","3,5 W/(m·K)"], a:0, hint:"Dämmstoffe liegen etwa zwischen 0,02 und 0,05.", explain:"Mineralwolle: λ ≈ 0,032–0,040 W/(m·K)."},
+        {type:"choice", q:"Typischer Bemessungswert λ von Stahlbeton:", options:["0,23 W/(m·K)","2,3 W/(m·K)","23 W/(m·K)"], a:1, hint:"Beton leitet deutlich besser als Mauerwerk, aber viel schlechter als Metall.", explain:"Stahlbeton: λ ≈ 2,3 W/(m·K) (je nach Bewehrungsgrad bis 2,5)."},
+        {type:"gap", q:"Ein Dämmstoff der Wärmeleitstufe WLS 035 hat λ = ___ W/(m·K).", a:["0,035"], hint:"Die Ziffern sind die Tausendstel.", explain:"WLS 035 → λ = 0,035 W/(m·K)."},
+        {type:"truefalse", q:"Feuchte Dämmstoffe dämmen schlechter als trockene.", a:true, hint:"Wasser leitet Wärme etwa 25-mal besser als ruhende Luft.", explain:"Wasser in den Poren verdrängt die Luft – λ steigt, die Dämmwirkung sinkt."},
+        {type:"choice", q:"Warum dämmen Dämmstoffe so gut?", options:["Sie sind besonders schwer","Sie schließen viel ruhende Luft in Poren oder Fasern ein","Sie reflektieren die gesamte Wärmestrahlung"], a:1, hint:"Ruhende Luft hat λ ≈ 0,025 W/(m·K).", explain:"Dämmstoffe bestehen überwiegend aus eingeschlossener, ruhender Luft (oder Gas) – die leitet kaum Wärme."},
+        {type:"sort", q:"Sortiere von kleinem zu großem λ.", items:["PUR-Hartschaum","Holzfaserdämmplatte","Nadelholz","Kalksandstein"], hint:"PUR ist einer der besten gängigen Dämmstoffe.", explain:"≈ 0,024 < 0,045 < 0,13 < 0,99 W/(m·K)."}
+      ],
+      profi:[
+        {type:"gap", q:"Wie dick müsste eine Stahlbetonwand (λ = 2,3) sein, um so gut zu dämmen wie 10 cm Mineralwolle (λ = 0,035)? d = ___ m (1 Nachkommastelle)", a:["6,6","6,57"], hint:"Gleicher R-Wert: d₁/λ₁ = d₂/λ₂.", explain:"d = 0,10 m · 2,3 / 0,035 ≈ 6,6 m – Beton allein dämmt praktisch nicht."},
+        {type:"choice", q:"12 cm PUR (λ = 0,024) sollen durch Holzfaser (λ = 0,045) mit gleicher Dämmwirkung ersetzt werden. Welche Dicke braucht man?", options:["6,4 cm","12 cm","22,5 cm"], a:2, hint:"d_neu = d_alt · λ_neu / λ_alt.", explain:"0,12 m · 0,045 / 0,024 = 0,225 m = 22,5 cm."},
+        {type:"truefalse", q:"λ ist eine Bauteileigenschaft und hängt von der Schichtdicke ab.", a:false, hint:"Was ändert sich, wenn man die Dicke verdoppelt – λ oder R?", explain:"λ ist eine Stoffeigenschaft. Von der Dicke hängt der Wärmedurchlasswiderstand R = d/λ ab."},
+        {type:"gap", q:"Porenbeton-Mauerwerk, d = 36,5 cm, λ = 0,09 W/(m·K): R = ___ m²·K/W (2 Nachkommastellen)", a:["4,06"], hint:"Dicke in Meter einsetzen: 0,365 m.", explain:"R = 0,365 / 0,09 ≈ 4,06 m²·K/W."},
+        {type:"choice", q:"Warum rechnet man mit dem Bemessungswert λ statt mit dem im Labor gemessenen Wert?", options:["Er ist kleiner und damit günstiger für den Nachweis","Er enthält Zuschläge für Feuchte, Alterung und Streuung im eingebauten Zustand","Er gilt nur für Innenbauteile"], a:1, hint:"Im Bauwerk ist der Stoff nie so ideal wie im Labor.", explain:"Der Bemessungswert ist ein sicherer Rechenwert für den eingebauten Zustand (u. a. nach DIN 4108-4)."},
+        {type:"sort", q:"Sortiere die Schichten nach ihrem Wärmedurchlasswiderstand R – vom kleinsten zum größten.", items:["24 cm Kalksandstein (λ 0,99)","10 cm Nadelholz (λ 0,13)","12 cm Mineralwolle (λ 0,04)","16 cm Mineralwolle (λ 0,035)"], hint:"Für jede Schicht R = d/λ berechnen.", explain:"0,24 < 0,77 < 3,0 < 4,57 m²·K/W."}
+      ]},
+    { id:"uwert", icon:"📐", title:"R-Wert & U-Wert", sub:"R = d/λ · R_T · U = 1/R_T",
+      basis:[
+        {type:"gap", q:"20 cm Mineralwolle, λ = 0,040 W/(m·K): R = ___ m²·K/W", a:["5","5,0","5,00"], hint:"R = d / λ, d in Meter.", explain:"R = 0,20 / 0,040 = 5,0 m²·K/W."},
+        {type:"gap", q:"Der Gesamtwiderstand einer Wand beträgt R_T = 4,0 m²·K/W. U = ___ W/(m²·K)", a:["0,25"], hint:"U ist der Kehrwert von R_T.", explain:"U = 1 / 4,0 = 0,25 W/(m²·K)."},
+        {type:"truefalse", q:"Je größer der U-Wert, desto besser dämmt das Bauteil.", a:false, hint:"U gibt an, wie viel Wärme DURCHgeht.", explain:"Falsch: Ein kleiner U-Wert bedeutet guten Wärmeschutz."},
+        {type:"choice", q:"Welche Einheit hat der U-Wert?", options:["W/(m·K)","W/(m²·K)","m²·K/W"], a:1, hint:"Wärmestrom je m² Fläche und je Kelvin.", explain:"U in W/(m²·K)."},
+        {type:"gap", q:"Wärmeübergangswiderstand innen bei einer Außenwand (Wärmestrom horizontal): R_si = ___ m²·K/W", a:["0,13"], hint:"Außen sind es 0,04.", explain:"Wand: R_si = 0,13 und R_se = 0,04 m²·K/W (DIN EN ISO 6946)."},
+        {type:"sort", q:"Bringe den Rechenweg zum U-Wert in die richtige Reihenfolge.", items:["Dicke d und λ jeder Schicht notieren","R = d/λ für jede Schicht berechnen","R_T = R_si + ΣR + R_se bilden","U = 1/R_T berechnen"], hint:"Erst die Schichten, dann die Summe, dann der Kehrwert.", explain:"Schichten → Einzel-R → Gesamtwiderstand R_T → U-Wert."}
+      ],
+      standard:[
+        {type:"gap", q:"R_si = 0,13; Summe der Schichten ΣR = 3,50; R_se = 0,04 m²·K/W. R_T = ___ m²·K/W", a:["3,67"], hint:"Einfach alles addieren.", explain:"R_T = 0,13 + 3,50 + 0,04 = 3,67 m²·K/W."},
+        {type:"gap", q:"R_T = 3,67 m²·K/W. U = ___ W/(m²·K) (2 Nachkommastellen)", a:["0,27"], hint:"U = 1 / R_T.", explain:"U = 1 / 3,67 ≈ 0,27 W/(m²·K)."},
+        {type:"gap", q:"16 cm Dämmung mit λ = 0,032 W/(m·K): R = ___ m²·K/W", a:["5","5,0","5,00"], hint:"0,16 / 0,032", explain:"R = 0,16 / 0,032 = 5,0 m²·K/W."},
+        {type:"choice", q:"Wand: 1,5 cm Innenputz (λ 0,70), 17,5 cm Kalksandstein (λ 0,99), 16 cm Mineralwolle (λ 0,035). Welcher U-Wert ergibt sich ungefähr?", options:["0,20 W/(m²·K)","0,50 W/(m²·K)","1,40 W/(m²·K)"], a:0, hint:"Die Dämmung allein hat schon R ≈ 4,57.", explain:"R_T = 0,13 + 0,021 + 0,177 + 4,571 + 0,04 ≈ 4,94 → U ≈ 0,20 W/(m²·K)."},
+        {type:"truefalse", q:"R_si und R_se werden zu den Wärmedurchlasswiderständen der Schichten addiert.", a:true, hint:"Die Widerstände liegen hintereinander – wie in Reihe geschaltet.", explain:"R_T = R_si + R₁ + R₂ + … + R_se."},
+        {type:"sort", q:"Sortiere vom besten zum schlechtesten Wärmeschutz.", items:["Passivhaus-Wand U = 0,12","Neubauwand U = 0,20","Wärmeschutzfenster U = 1,1","Ungedämmte Altbauwand U = 1,4"], hint:"Bester Wärmeschutz = kleinster U-Wert.", explain:"0,12 < 0,20 < 1,1 < 1,4 W/(m²·K)."}
+      ],
+      profi:[
+        {type:"gap", q:"Wand von innen: 1,5 cm Putz (λ 0,70) · 17,5 cm KS (λ 0,99) · 14 cm Mineralwolle (λ 0,035) · 1 cm Außenputz (λ 1,0). U = ___ W/(m²·K) (2 Nachkommastellen)", a:["0,23"], hint:"R-Werte: 0,021 · 0,177 · 4,0 · 0,01 – dazu R_si und R_se.", explain:"R_T = 0,13 + 0,021 + 0,177 + 4,0 + 0,01 + 0,04 ≈ 4,38 m²·K/W → U ≈ 0,23 W/(m²·K)."},
+        {type:"choice", q:"Welcher R_si gilt für einen Fußboden über einem kalten Keller (Wärmestrom nach unten)?", options:["0,10 m²·K/W","0,13 m²·K/W","0,17 m²·K/W"], a:2, hint:"Warme Luft steigt – nach unten wird die Wärme am schlechtesten übertragen.", explain:"Nach oben 0,10 · horizontal 0,13 · nach unten 0,17 m²·K/W."},
+        {type:"gap", q:"Ziel: U ≤ 0,20 W/(m²·K). Dann muss R_T mindestens ___ m²·K/W betragen.", a:["5","5,0","5,00"], hint:"Umgekehrt rechnen: R_T = 1 / U.", explain:"R_T = 1 / 0,20 = 5,0 m²·K/W."},
+        {type:"truefalse", q:"Verdoppelt man die Dämmdicke, halbiert sich der U-Wert genau.", a:false, hint:"Was passiert mit R_si, R_se und den anderen Schichten?", explain:"Nur der R-Wert der Dämmung verdoppelt sich. Beispiel: Altwand ΣR = 0,5 + 0,17; mit 6 cm (λ 0,04) U ≈ 0,46, mit 12 cm U ≈ 0,27 – nicht 0,23."},
+        {type:"choice", q:"Eine Wand hat R_T = 0,80 m²·K/W. Um wie viel ändert sich U, wenn 10 cm Dämmung mit λ = 0,040 ergänzt werden?", options:["von 1,25 auf ca. 0,30","von 1,25 auf ca. 0,63","von 0,80 auf ca. 0,30"], a:0, hint:"Vorher U = 1/0,80. Die Dämmung bringt R = 0,10/0,040 = 2,5.", explain:"Vorher U = 1,25; nachher R_T = 3,30 → U ≈ 0,30 W/(m²·K)."},
+        {type:"sort", q:"Sortiere die Wände vom kleinsten zum größten U-Wert.", items:["R_T = 6,25 m²·K/W","R_T = 4,17 m²·K/W","U = 0,28 W/(m²·K)","R_T = 2,00 m²·K/W"], hint:"Alle in U umrechnen: U = 1/R_T.", explain:"0,16 < 0,24 < 0,28 < 0,50 W/(m²·K)."}
+      ]},
+    { id:"temperatur", icon:"🌡️", title:"Temperaturverlauf", sub:"q = U·Δθ · θ_si · Δθ je Schicht",
+      basis:[
+        {type:"gap", q:"Innen 20 °C, außen −5 °C. Die Temperaturdifferenz beträgt Δθ = ___ K.", a:["25"], hint:"20 − (−5)", explain:"Δθ = 20 − (−5) = 25 K."},
+        {type:"choice", q:"In welcher Einheit gibt man Temperaturdifferenzen an?", options:["Kelvin (K)","Watt (W)","Grad Fahrenheit"], a:0, hint:"Gleiche Schrittweite wie °C.", explain:"Temperaturdifferenzen werden in Kelvin angegeben: 1 K = 1 °C Unterschied."},
+        {type:"gap", q:"U = 0,25 W/(m²·K), Δθ = 25 K. Wärmestromdichte q = ___ W/m²", a:["6,25"], hint:"q = U · Δθ", explain:"q = 0,25 · 25 = 6,25 W/m²."},
+        {type:"truefalse", q:"In einer gedämmten Wand fällt die Temperatur in der Dämmschicht am stärksten ab.", a:true, hint:"Wo ist der größte Widerstand?", explain:"Der Temperaturabfall einer Schicht ist proportional zu ihrem R-Wert – die Dämmung hat den größten."},
+        {type:"choice", q:"Wo ist es in einer Außenwand im Winter am wärmsten?", options:["An der inneren Oberfläche","In der Mitte der Wand","An der äußeren Oberfläche"], a:0, hint:"Die Wärme kommt von innen.", explain:"Von innen nach außen nimmt die Temperatur ab – innen ist es am wärmsten."},
+        {type:"truefalse", q:"Die Temperaturdifferenz in einer Schicht ist proportional zu ihrem R-Wert.", a:true, hint:"Δθ_Schicht = R · q", explain:"Gleiches q in allen Schichten → Δθ = R · q. Doppelter R-Wert, doppelter Temperaturabfall."}
+      ],
+      standard:[
+        {type:"gap", q:"q = 8 W/m², R_si = 0,13 m²·K/W, θ_i = 20 °C. θ_si = ___ °C (1 Nachkommastelle)", a:["19","19,0","18,96"], hint:"θ_si = θ_i − R_si · q", explain:"θ_si = 20 − 0,13 · 8 = 20 − 1,04 ≈ 19,0 °C."},
+        {type:"gap", q:"Wand mit U = 0,24 W/(m²·K), Δθ = 25 K → q = 6 W/m². Die Dämmung hat R = 3,50 m²·K/W. Temperaturabfall in der Dämmung: ___ K", a:["21","21,0"], hint:"Δθ = R · q", explain:"Δθ = 3,50 · 6 = 21 K – der größte Teil der 25 K."},
+        {type:"gap", q:"Ungedämmte Altbauwand: U = 1,4 W/(m²·K), innen 20 °C, außen −5 °C. θ_si = ___ °C (1 Nachkommastelle)", a:["15,5","15,45","15,4"], hint:"Erst q = U · Δθ, dann θ_si = θ_i − R_si · q.", explain:"q = 1,4 · 25 = 35 W/m²; θ_si = 20 − 0,13 · 35 ≈ 15,5 °C – deutlich kälter als bei einer gedämmten Wand."},
+        {type:"truefalse", q:"Eine niedrige Oberflächentemperatur innen erhöht die Gefahr von Tauwasser und Schimmel.", a:true, hint:"Kalte Oberfläche → höhere relative Luftfeuchte direkt an der Wand.", explain:"Je kälter θ_si, desto eher wird die Schimmel- (≈ 80 % rel. Feuchte) oder Taupunktgrenze erreicht."},
+        {type:"choice", q:"Wie groß ist die Wärmestromdichte q in den einzelnen Schichten einer Wand (stationär)?", options:["In der Dämmung am größten","In allen Schichten gleich groß","Im Mauerwerk am größten"], a:1, hint:"Was hineingeht, muss auch hindurch.", explain:"Im stationären Zustand fließt durch jede Schicht derselbe Wärmestrom q."},
+        {type:"sort", q:"Wand mit Außendämmung, innen 20 °C, außen −10 °C. Sortiere die Temperaturen von innen nach außen.", items:["Raumluft 20 °C","Innenoberfläche 19,1 °C","Grenze Mauerwerk/Dämmung 17,8 °C","Grenze Dämmung/Außenputz −9,7 °C"], hint:"Die Temperatur fällt von innen nach außen immer weiter.", explain:"20 → 19,1 → 17,8 → −9,7 °C: Der große Sprung passiert in der Dämmung."}
+      ],
+      profi:[
+        {type:"gap", q:"Wand: R_si 0,13 · Putz 0,021 · KS 0,177 · Dämmung 4,0 · Außenputz 0,01 · R_se 0,04 m²·K/W. Innen 20 °C, außen −10 °C. Temperatur an der Grenze KS/Dämmung: ___ °C (1 Nachkommastelle)", a:["17,8","17,7","17,75"], hint:"q = Δθ / R_T, dann von innen die Widerstände bis zur Grenze aufsummieren.", explain:"R_T ≈ 4,38 → q = 30/4,38 ≈ 6,85 W/m²; θ = 20 − (0,13 + 0,021 + 0,177) · 6,85 ≈ 17,8 °C."},
+        {type:"gap", q:"Gleiche Wand: Wie groß ist θ_si? ___ °C (1 Nachkommastelle)", a:["19,1"], hint:"θ_si = θ_i − R_si · q mit q ≈ 6,85 W/m².", explain:"θ_si = 20 − 0,13 · 6,85 ≈ 19,1 °C."},
+        {type:"truefalse", q:"Bei einer Außendämmung liegt das tragende Mauerwerk im warmen Bereich.", a:true, hint:"Wo findet der große Temperaturabfall statt?", explain:"Die Dämmung außen übernimmt den Temperaturabfall – das Mauerwerk bleibt fast auf Raumtemperatur (hier 17,8–19,1 °C)."},
+        {type:"choice", q:"Dieselbe Dämmung wird innen statt außen angebracht. Was passiert mit dem U-Wert?", options:["Er bleibt gleich – aber das Mauerwerk wird kalt","Er wird kleiner","Er wird größer"], a:0, hint:"Die Summe der Widerstände hängt nicht von der Reihenfolge ab.", explain:"R_T und damit U bleiben gleich. Aber nun liegt das Mauerwerk im kalten Bereich – Tauwasser an der Grenzschicht wird kritisch (Feuchteschutz!)."},
+        {type:"gap", q:"Innen 20 °C, außen −5 °C. Wie groß darf U höchstens sein, damit θ_si ≥ 17 °C bleibt? U ≤ ___ W/(m²·K) (2 Nachkommastellen)", a:["0,92"], hint:"θ_i − θ_si = R_si · U · Δθ → U = 3 / (0,13 · 25).", explain:"3 K = 0,13 · U · 25 → U = 3 / 3,25 ≈ 0,92 W/(m²·K)."},
+        {type:"sort", q:"Sortiere die Wände nach der Innenoberflächentemperatur θ_si – von warm nach kalt (Δθ gleich).", items:["U = 0,15 W/(m²·K)","U = 0,24 W/(m²·K)","U = 0,80 W/(m²·K)","U = 1,60 W/(m²·K)"], hint:"θ_si = θ_i − R_si · U · Δθ: Größeres U → kälter.", explain:"Kleiner U-Wert → geringer Temperaturabfall an der Oberfläche → wärmere Wand innen."}
+      ]},
+    { id:"verlust", icon:"🔥", title:"Wärmeverlust & Dämmdicke", sub:"Φ = U·A·Δθ · GEG · d_erf",
+      basis:[
+        {type:"gap", q:"Wand: U = 0,25 W/(m²·K), A = 10 m², Δθ = 20 K. Wärmeverlust Φ = ___ W", a:["50"], hint:"Φ = U · A · Δθ", explain:"Φ = 0,25 · 10 · 20 = 50 W."},
+        {type:"gap", q:"Fenster: U = 1,1 W/(m²·K), A = 2 m², Δθ = 25 K. Φ = ___ W", a:["55"], hint:"Alles miteinander multiplizieren.", explain:"Φ = 1,1 · 2 · 25 = 55 W."},
+        {type:"truefalse", q:"Bei doppelter Bauteilfläche ist der Wärmeverlust doppelt so groß.", a:true, hint:"Φ = U · A · Δθ – A steht als Faktor drin.", explain:"Φ ist proportional zur Fläche A."},
+        {type:"choice", q:"Welches Gesetz regelt in Deutschland die Anforderungen an den Wärmeschutz von Gebäuden?", options:["Gebäudeenergiegesetz (GEG)","Bürgerliches Gesetzbuch (BGB)","Straßenverkehrsordnung (StVO)"], a:0, hint:"Es hat 2020 die EnEV abgelöst.", explain:"Das GEG (Gebäudeenergiegesetz) – Mindestwärmeschutz zusätzlich nach DIN 4108-2."},
+        {type:"truefalse", q:"Eine Außenwand mit U = 0,20 W/(m²·K) erfüllt den GEG-Höchstwert für Außenwände bei Änderung im Bestand (U ≤ 0,24 W/(m²·K)).", a:true, hint:"Ist 0,20 kleiner als 0,24?", explain:"0,20 ≤ 0,24 → Anforderung erfüllt."},
+        {type:"choice", q:"Was ist das wichtigste Ziel einer Wärmedämmung?", options:["Das Gebäude schwerer machen","Wärmeverluste und Heizenergiebedarf senken","Den Schall verstärken"], a:1, hint:"Denk an die Heizkosten.", explain:"Dämmung senkt den Wärmeverlust – das spart Energie, Kosten und CO₂ und erhöht die Oberflächentemperatur innen."}
+      ],
+      standard:[
+        {type:"gap", q:"Altbauwand: U = 1,4 W/(m²·K), A = 40 m², Δθ = 25 K. Φ = ___ W", a:["1400"], hint:"Φ = U · A · Δθ", explain:"Φ = 1,4 · 40 · 25 = 1400 W."},
+        {type:"gap", q:"Dieselbe Wand wird auf U = 0,24 W/(m²·K) gedämmt. Um wie viel Watt sinkt der Wärmeverlust? ___ W", a:["1160"], hint:"Neu: 0,24 · 40 · 25 – dann die Differenz.", explain:"Neu: 240 W. Ersparnis: 1400 − 240 = 1160 W (rund 83 %)."},
+        {type:"gap", q:"Bestandswand: R_T = 0,70 m²·K/W. Ziel U = 0,24 W/(m²·K). Dämmung mit λ = 0,035. Mindestdicke: ___ cm (auf ganze cm aufrunden)", a:["13"], hint:"R_erf = 1/0,24 ≈ 4,17. ΔR = 4,17 − 0,70. d = ΔR · λ.", explain:"ΔR = 4,167 − 0,70 = 3,467 → d = 3,467 · 0,035 ≈ 0,121 m → mindestens 13 cm (gewählt z. B. 14 cm)."},
+        {type:"choice", q:"Mit welchem Dämmstoff wird die Dämmschicht für denselben U-Wert am dünnsten?", options:["Holzfaser λ = 0,045","Mineralwolle λ = 0,035","PUR λ = 0,024"], a:2, hint:"d = R · λ", explain:"Kleinstes λ → kleinste Dicke bei gleichem R."},
+        {type:"truefalse", q:"Eine Wand mit U = 1,4 verliert mehr als 5-mal so viel Wärme wie eine Wand mit U = 0,24 (gleiche Fläche, gleiches Δθ).", a:true, hint:"1,4 / 0,24 = ?", explain:"1,4 / 0,24 ≈ 5,8 – fast sechsmal so viel."},
+        {type:"sort", q:"Bringe die Dämmdicken-Berechnung in die richtige Reihenfolge.", items:["R_T,erf = 1 / U_Ziel","Vorhandenes R_T der Wand berechnen","ΔR = R_T,erf − R_T,vorh","d = ΔR · λ, aufrunden auf Lieferdicke"], hint:"Zuerst das Ziel, am Ende die Dicke.", explain:"Ziel-Widerstand → vorhandener Widerstand → fehlender Widerstand → Dicke."}
+      ],
+      profi:[
+        {type:"choice", q:"Jährlicher Wärmeverlust: Q = U · A · G_t · 24 h / 1000 (in kWh/a). Eine 40-m²-Wand wird von U = 1,4 auf 0,24 W/(m²·K) gedämmt, G_t = 3500 K·d/a. Wie viel Energie spart man ungefähr?", options:["≈ 390 kWh/a","≈ 3 900 kWh/a","≈ 39 000 kWh/a"], a:1, hint:"ΔU = 1,16 W/(m²·K).", explain:"1,16 · 40 · 3500 · 24 / 1000 ≈ 3 898 kWh/a – grob der Energieinhalt von 390 l Heizöl."},
+        {type:"gap", q:"Bestandswand: ΣR der Schichten = 0,50 m²·K/W (plus R_si + R_se = 0,17). Ziel U ≤ 0,20. Dämmung λ = 0,032. Mindestdicke: ___ cm (auf ganze cm aufrunden)", a:["14"], hint:"R_T,erf = 5,0; vorhanden 0,67.", explain:"ΔR = 5,0 − 0,67 = 4,33 → d = 4,33 · 0,032 ≈ 0,139 m → 14 cm."},
+        {type:"truefalse", q:"Der Schritt von 20 auf 30 cm Dämmung spart weniger Wärme ein als der Schritt von 0 auf 10 cm.", a:true, hint:"U = 1/R_T ist eine Hyperbel.", explain:"Der U-Wert sinkt mit zunehmender Dicke immer langsamer – die ersten Zentimeter bringen am meisten."},
+        {type:"gap", q:"Raum: Außenwand 12 m² mit U = 0,24 und Fenster 3 m² mit U = 1,1 W/(m²·K); Δθ = 30 K. Gesamter Transmissionswärmeverlust Φ = ___ W (1 Nachkommastelle)", a:["185,4"], hint:"Beide Bauteile einzeln rechnen und addieren.", explain:"Wand: 0,24 · 12 · 30 = 86,4 W; Fenster: 1,1 · 3 · 30 = 99 W; zusammen 185,4 W – das kleine Fenster verliert mehr als die Wand!"},
+        {type:"choice", q:"Was ist eine Wärmebrücke?", options:["Eine besonders gut gedämmte Stelle","Ein örtlich begrenzter Bereich mit erhöhtem Wärmeverlust","Ein Bauteil, das Wärme speichert"], a:1, hint:"Beispiele: Balkonplatte, Rollladenkasten, Ecke.", explain:"An Wärmebrücken fließt mehr Wärme ab – dort ist die Innenoberfläche kälter (Schimmelgefahr)."},
+        {type:"sort", q:"Sortiere nach Wärmeverlust Φ – vom kleinsten zum größten (Δθ jeweils 25 K).", items:["20 m² Wand, U = 0,20","10 m² Wand, U = 0,50","4 m² Fenster, U = 1,3","15 m² Altbauwand, U = 1,4"], hint:"Für jedes Bauteil U · A berechnen.", explain:"U·A: 4,0 < 5,0 < 5,2 < 21 W/K → Φ: 100 < 125 < 130 < 525 W."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Grundformeln", rows:[["Wärmedurchlasswiderstand","R = d / λ  in m²·K/W (d in m)"],["Wärmedurchgangswiderstand","R_T = R_si + R₁ + R₂ + … + R_se"],["Wärmedurchgangskoeffizient","U = 1 / R_T  in W/(m²·K)"],["Wärmestromdichte","q = U · Δθ  in W/m²"],["Wärmestrom (Verlust)","Φ = U · A · Δθ  in W"],["Jahreswärmeverlust","Q = U · A · G_t · 24 / 1000  in kWh/a"]]},
+    {title:"Wärmeübergangswiderstände (DIN EN ISO 6946)", rows:[["R_se außen","0,04 m²·K/W"],["R_si Wand (horizontal)","0,13 m²·K/W"],["R_si Decke/Dach (Wärmestrom nach oben)","0,10 m²·K/W"],["R_si Fußboden (Wärmestrom nach unten)","0,17 m²·K/W"]]},
+    {title:"Temperaturverlauf", rows:[["Temperaturabfall je Schicht","Δθ_j = R_j · q"],["Innenoberfläche","θ_si = θ_i − R_si · q"],["Merke","q ist in allen Schichten gleich – der größte Temperaturabfall liegt in der Schicht mit dem größten R."]]},
+    {title:"Dämmdicke bestimmen", rows:[["1. Ziel","R_T,erf = 1 / U_Ziel"],["2. Fehlender Widerstand","ΔR = R_T,erf − R_T,vorh"],["3. Dicke","d = ΔR · λ  → auf Lieferdicke aufrunden"]]},
+    {title:"Typische λ-Werte in W/(m·K)", rows:[["PUR-Hartschaum","≈ 0,024"],["Mineralwolle / EPS","≈ 0,032–0,040"],["Holzfaserdämmung","≈ 0,040–0,045"],["Porenbeton","≈ 0,09–0,16"],["Nadelholz","≈ 0,13"],["Kalkgipsputz","≈ 0,70"],["Kalksandstein (1800 kg/m³)","≈ 0,99"],["Stahlbeton","≈ 2,3"],["Stahl","≈ 50"]]},
+    {title:"Anforderungen & Richtwerte", rows:[["GEG Anlage 7 · Außenwand bei Änderung im Bestand","U ≤ 0,24 W/(m²·K)"],["Ungedämmte Altbauwand","U ≈ 1,0–1,6 W/(m²·K)"],["Wärmeschutzfenster (2–3-fach)","U_w ≈ 0,8–1,3 W/(m²·K)"],["Passivhaus-Wand","U ≈ 0,10–0,15 W/(m²·K)"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Prüf noch einmal die Einheiten.","Kein Problem – auch Ingenieur:innen rechnen zweimal.","Nicht ganz. Formel aufschreiben, Werte einsetzen!","Noch nicht – Dicke in Meter umgerechnet?"],
+  rightMsgs: ["Richtig! 🎉","Stark gedämmt! 💪","Genau so! ✅","Super gerechnet! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Neuling","Bauzeichner:in","Bautechniker:in","Bauphysiker:in","Energieberater:in","Ingenieur:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#be123c","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
