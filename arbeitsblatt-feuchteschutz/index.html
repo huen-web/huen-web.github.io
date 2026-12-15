@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de">
+<head><script src="/lib/lw-gate.js?v=2" data-mode="hash"></script><script src="/warp-in.js?v=5"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Arbeitsblatt Feuchteschutz (Ingenieurwissenschaften, Herr H)
+  Fortsetzung von /arbeitsblatt-waermeschutz/ (gleiche Wand, saniert mit 14 cm EPS).
+  Seite 1–2: Arbeitsblatt für Lernende. Seite 3–4: Lösungsblatt – nur sichtbar mit #lehrer.
+  Drucken bzw. „Als PDF speichern“ über den Knopf oben. Stil: TSST-Klassik.
+-->
+<title>Arbeitsblatt Feuchteschutz · Taupunkt, Schimmel und Glaser-Verfahren</title>
+<style>
+:root{--navy:#1F4E79;--blue:#2E75B6;--sky:#EEF3F9;--org:#C55A11;--ink:#1d2433;--mut:#6b7280;--line:#c9d5e6}
+*{box-sizing:border-box}
+html{background:#e9eef5}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);font-size:10pt;line-height:1.34}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#ffffffee;border-bottom:1px solid #d7deea;font-size:15px}
+.bar a,.bar button{font:inherit;font-weight:700;text-decoration:none;color:var(--ink);background:#fff;border:1px solid #cfd8e6;border-radius:999px;padding:7px 14px;cursor:pointer}
+.bar button.main{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar .hint{color:var(--mut);font-size:13px}
+.page{width:210mm;height:297mm;margin:12px auto 18px;background:#fff;box-shadow:0 10px 30px -12px #1d2a4455;padding:11mm 15mm 10mm;position:relative;overflow:hidden}
+.logo{display:block;margin:0 auto 1.5mm;width:36mm}
+.kopf{display:flex;justify-content:space-between;color:#7a7f88;font-size:8.5pt;border-bottom:1.2px solid var(--blue);padding-bottom:1.2mm;margin-bottom:4mm}
+h1{color:var(--navy);font-size:17pt;margin:0;line-height:1.15}
+.sub{color:#7a7f88;font-style:italic;margin:.5mm 0 2.5mm}
+.nkd{display:flex;gap:6mm;margin-bottom:3mm;font-size:10pt}
+.nkd span{flex:1;border-bottom:1px solid #888;padding-bottom:2.5mm}
+.nkd span:first-child{flex:2}
+.task{margin:0 0 2.8mm}
+.th{display:flex;align-items:center;gap:2.5mm;color:var(--navy);font-weight:700;font-size:11.5pt;margin-bottom:1.5mm}
+.th i{font-style:normal;background:var(--navy);color:#fff;width:6.5mm;height:6.5mm;display:grid;place-items:center;border-radius:1.5px;font-size:10.5pt}
+.th small{margin-left:auto;color:var(--mut);font-weight:400;font-size:8.5pt}
+.auf{background:var(--sky);border-left:3px solid var(--blue);padding:1.4mm 3mm;font-weight:700;margin-bottom:1.6mm}
+.box{border:1px solid var(--line);border-radius:2px;padding:2mm 3mm;margin:0 0 2.8mm;background:#fbfcfe}
+.box h3{margin:0 0 1.2mm;color:var(--navy);font-size:10.5pt}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+table{border-collapse:collapse;width:100%;font-size:9.3pt}
+th,td{border:1px solid #b9c6d8;padding:.7mm 2mm;text-align:left;vertical-align:middle}
+th{background:var(--sky);color:var(--navy)}
+td.e{height:6.3mm}
+td.n,th.n{text-align:right}
+td.c,th.c{text-align:center}
+.pst{font-size:8.4pt}.pst td,.pst th{padding:.5mm 1mm;text-align:center}
+.lines div{border-bottom:1px solid #aab3c2;height:6.2mm}
+.f{font-family:Cambria,"Times New Roman",serif;font-size:11pt}
+.org{color:var(--org);font-weight:700}
+.match td{height:6mm}
+.star{border:1.5px dashed var(--org);border-radius:3px;padding:2mm 3mm;margin-top:1mm}
+.star b{color:var(--org)}
+.fuss{position:absolute;left:15mm;right:15mm;bottom:6mm;display:flex;justify-content:space-between;color:#8a8f98;font-size:8pt;border-top:1px solid #dfe5ee;padding-top:1.2mm}
+.loes{font-size:9.2pt;line-height:1.3}.loes table{font-size:8.8pt}.loes .sol{color:#0b5f2e}
+.lbadge{display:inline-block;background:var(--org);color:#fff;font-weight:700;font-size:8.5pt;padding:.6mm 2.5mm;border-radius:2px;margin-left:2mm;vertical-align:middle}
+.loesung{display:none}
+html.lehrer .loesung{display:block}
+@media print{
+  html{background:#fff}
+  .bar{display:none}
+  .page{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+  .page:last-of-type{page-break-after:auto}
+  @page{size:A4;margin:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="/#meine" title="Zurück zur Lernwelt">← Lernwelt</a>
+  <button class="main" type="button" onclick="window.print()">🖨️ Drucken / als PDF speichern</button>
+  <span class="hint" id="hint">Tipp: Im Druckfenster „Als PDF speichern“ wählen · Ränder: keine</span>
+</div>
+
+<!-- ================= SEITE 1 ================= -->
+<section class="page">
+  <img class="logo" src="/arbeitsblatt-werkstatt/tsst-logo.png" alt="Technische Schulen des Kreises Steinfurt">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Bauphysik · Feuchteschutz</span><span>Herr H</span></div>
+  <h1>Feuchteschutz: Bleibt die Wand trocken?</h1>
+  <div class="sub">Luftfeuchte, Taupunkt, Schimmelgrenze und Glaser-Verfahren</div>
+  <div class="nkd"><span>Name:</span><span>Klasse:</span><span>Datum:</span></div>
+
+  <div class="box">
+    <h3>📌 Ausgangslage</h3>
+    Das Haus aus dem Arbeitsblatt Wärmeschutz hat jetzt ein WDVS mit <b>14 cm EPS</b>. In der unsanierten Nachbarwohnung schimmelt
+    die <b>Außenecke</b>. Ihr prüft als Gutachter-Team: Woher kommt das Wasser – und bleibt die sanierte Wand trocken?<br>
+    <b>Klima (DIN 4108-3, Tauperiode):</b> innen θ<sub>i</sub> = 20 °C, φ<sub>i</sub> = 50 % · außen θ<sub>e</sub> = −5 °C, φ<sub>e</sub> = 80 %
+  </div>
+
+  <div class="cols">
+    <div class="box" style="margin:0">
+      <h3>📐 Formeln</h3>
+      <div class="f">p = φ · p<sub>s</sub>(θ) &nbsp;&nbsp;in Pa</div>
+      <div class="f">Taupunkt θ<sub>s</sub>: &nbsp;p<sub>s</sub>(θ<sub>s</sub>) = p</div>
+      <div class="f">Schimmelgrenze: &nbsp;p<sub>s</sub>(θ<sub>min</sub>) = p / 0,8</div>
+      <div class="f">s<sub>d</sub> = μ · d &nbsp;&nbsp;in m</div>
+      <div class="f">p<sub>x</sub> = p<sub>i</sub> − (p<sub>i</sub> − p<sub>e</sub>) · Σs<sub>d,x</sub> / s<sub>d,ges</sub></div>
+      <div style="font-size:8.8pt;color:var(--mut);margin-top:1mm">Schimmelgefahr: an der Oberfläche länger φ ≥ 80 %</div>
+    </div>
+    <div class="box" style="margin:0">
+      <h3>🧱 Baustoffwerte der sanierten Wand</h3>
+      <table>
+        <tr><th>Schicht (von innen)</th><th class="n">d in m</th><th class="n">μ</th></tr>
+        <tr><td>Kalkgipsputz</td><td class="n">0,015</td><td class="n">10</td></tr>
+        <tr><td>Kalksandstein</td><td class="n">0,24</td><td class="n">25</td></tr>
+        <tr><td>Kalkzementputz (alt)</td><td class="n">0,02</td><td class="n">25</td></tr>
+        <tr><td>EPS-Dämmung WLS 035</td><td class="n">0,14</td><td class="n">50</td></tr>
+      </table>
+    </div>
+  </div>
+  <div style="height:2.5mm"></div>
+
+  <div class="box" style="padding:1.5mm 2mm">
+    <h3 style="margin-bottom:1mm">💧 Sättigungsdampfdruck p<sub>s</sub> in Pa (nach DIN 4108-3) <span style="font-weight:400;font-size:8.5pt;color:var(--mut)">· Zwischenwerte linear interpolieren</span></h3>
+    <table class="pst">
+      <tr><th>θ in °C</th><td>−5</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+      <tr><th>p<sub>s</sub></th><td>401</td><td>437</td><td>475</td><td>517</td><td>562</td><td>610</td><td>656</td><td>705</td><td>757</td><td>813</td><td>872</td><td>935</td><td>1001</td></tr>
+      <tr><th>θ in °C</th><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td></tr>
+      <tr><th>p<sub>s</sub></th><td>1072</td><td>1147</td><td>1227</td><td>1312</td><td>1402</td><td>1497</td><td>1598</td><td>1704</td><td>1817</td><td>1937</td><td>2063</td><td>2196</td><td>2337</td></tr>
+    </table>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>1</i>Fachbegriffe klären<small>ca. 5 min</small></div>
+    <div class="auf">Erkläre jeden Begriff in einem kurzen Satz.</div>
+    <table class="match">
+      <tr><th style="width:32%">Begriff</th><th>Bedeutung</th></tr>
+      <tr><td>relative Luftfeuchte φ</td><td class="e"></td></tr>
+      <tr><td>Taupunkttemperatur θ<sub>s</sub></td><td class="e"></td></tr>
+      <tr><td>Diffusionswiderstandszahl μ</td><td class="e"></td></tr>
+      <tr><td>s<sub>d</sub>-Wert</td><td class="e"></td></tr>
+    </table>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>2</i>Wie viel Wasserdampf steckt in der Luft?<small>ca. 10 min</small></div>
+    <div class="auf">Berechne den Wasserdampf-Teildruck innen (p<sub>i</sub>) und außen (p<sub>e</sub>). Bestimme dann für die Raumluft die Taupunkttemperatur θ<sub>s</sub> und die Schimmelgrenze θ<sub>min</sub> (auf eine Nachkommastelle).</div>
+    <table>
+      <tr><th style="width:38%"></th><th class="c">φ<sub>i</sub> = 50 %</th><th class="c">φ<sub>i</sub> = 60 % (Wäsche trocknet in der Wohnung)</th></tr>
+      <tr><td>Teildruck p<sub>i</sub> in Pa</td><td class="e"></td><td></td></tr>
+      <tr><td>Taupunkttemperatur θ<sub>s</sub> in °C</td><td class="e"></td><td></td></tr>
+      <tr><td>Schimmelgrenze θ<sub>min</sub> in °C</td><td class="e"></td><td></td></tr>
+    </table>
+    <div style="margin-top:1.5mm">Außenluft: p<sub>e</sub> = ______________________ = ________ Pa</div>
+  </div>
+  <div class="fuss"><span>Arbeitsblatt Feuchteschutz · Ingenieurwissenschaften</span><span>Seite 1 von 2</span></div>
+</section>
+
+<!-- ================= SEITE 2 ================= -->
+<section class="page">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Bauphysik · Feuchteschutz</span><span>Herr H</span></div>
+
+  <div class="task">
+    <div class="th"><i>3</i>Oberflächen prüfen: Tauwasser oder Schimmel?<small>ca. 8 min</small></div>
+    <div class="auf">Vergleiche die Oberflächentemperaturen mit deinen Grenzwerten aus Aufgabe 2. Trage „ja“ oder „nein“ ein und erkläre, warum gerade die Außenecke schimmelt.</div>
+    <table>
+      <tr><th rowspan="2">Stelle</th><th rowspan="2" class="n">θ<sub>si</sub> in °C</th><th colspan="2" class="c">φ<sub>i</sub> = 50 %</th><th colspan="2" class="c">φ<sub>i</sub> = 60 %</th></tr>
+      <tr><th class="c">Tauwasser?</th><th class="c">Schimmel?</th><th class="c">Tauwasser?</th><th class="c">Schimmel?</th></tr>
+      <tr><td>Bestandswand, Fläche</td><td class="n">12,8</td><td class="e"></td><td></td><td></td><td></td></tr>
+      <tr><td>Bestandswand, Außenecke</td><td class="n">10,5</td><td class="e"></td><td></td><td></td><td></td></tr>
+      <tr><td>sanierte Wand, Fläche</td><td class="n">19,3</td><td class="e"></td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="lines"><div></div><div></div></div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>4</i>Dampfdrücke in der sanierten Wand<small>ca. 12 min</small></div>
+    <div class="auf">Berechne s<sub>d</sub> jeder Schicht und Σs<sub>d</sub>. Bestimme an jeder Schichtgrenze den Sättigungsdampfdruck p<sub>s</sub> (Tabelle, interpolieren) und den tatsächlichen Teildruck p (Formel). Rechne mit p<sub>i</sub> = 1168 Pa und p<sub>e</sub> = 321 Pa.</div>
+    <table>
+      <tr><th>Grenze / Schicht</th><th class="n">s<sub>d</sub> in m</th><th class="n">Σs<sub>d</sub> in m</th><th class="n">θ in °C</th><th class="n">p<sub>s</sub> in Pa</th><th class="n">p in Pa</th></tr>
+      <tr><td>Oberfläche innen</td><td class="n">–</td><td class="n">0</td><td class="n">19,3</td><td class="e"></td><td class="n">1168</td></tr>
+      <tr><td>Kalkgipsputz</td><td class="e"></td><td></td><td class="n">19,2</td><td></td><td></td></tr>
+      <tr><td>Kalksandstein</td><td class="e"></td><td></td><td class="n">17,8</td><td></td><td></td></tr>
+      <tr><td>Kalkzementputz</td><td class="e"></td><td></td><td class="n">17,7</td><td></td><td></td></tr>
+      <tr><td>EPS (= Oberfläche außen)</td><td class="e"></td><td></td><td class="n">−4,8</td><td></td><td class="n">321</td></tr>
+    </table>
+    <div style="font-size:8.8pt;color:var(--mut);margin-top:.8mm">θ-Werte aus dem Arbeitsblatt Wärmeschutz (Aufgabe 6). Der dünne Oberputz des WDVS wird vernachlässigt. Jede Zeile gibt den Wert an der <u>äußeren</u> Grenze der Schicht an.</div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>5</i>Glaser-Diagramm zeichnen und deuten<small>ca. 12 min</small></div>
+    <div class="auf">Zeichne die Schichtgrenzen (senkrechte Linien bei Σs<sub>d</sub>), die p<sub>s</sub>-Kurve und die p-Gerade ein. Entscheide: Fällt in der Wand Tauwasser aus? Begründe.</div>
+    <div style="display:flex;gap:4mm;align-items:flex-start">
+      <svg viewBox="0 0 390 222" width="112mm" style="flex:none" font-family="Trebuchet MS,Arial" font-size="9"><g stroke="#dbe3ee" stroke-width=".5"><line x1="40" y1="180.0" x2="380" y2="180.0"/><line x1="40" y1="165.0" x2="380" y2="165.0"/><line x1="40" y1="150.0" x2="380" y2="150.0"/><line x1="40" y1="135.0" x2="380" y2="135.0"/><line x1="40" y1="120.0" x2="380" y2="120.0"/><line x1="40" y1="105.0" x2="380" y2="105.0"/><line x1="40" y1="90.0" x2="380" y2="90.0"/><line x1="40" y1="75.0" x2="380" y2="75.0"/><line x1="40" y1="60.0" x2="380" y2="60.0"/><line x1="40" y1="45.0" x2="380" y2="45.0"/><line x1="40" y1="30.0" x2="380" y2="30.0"/><line x1="40" y1="15.0" x2="380" y2="15.0"/><line x1="64.3" y1="15" x2="64.3" y2="195"/><line x1="88.6" y1="15" x2="88.6" y2="195"/><line x1="112.9" y1="15" x2="112.9" y2="195"/><line x1="137.1" y1="15" x2="137.1" y2="195"/><line x1="161.4" y1="15" x2="161.4" y2="195"/><line x1="185.7" y1="15" x2="185.7" y2="195"/><line x1="210.0" y1="15" x2="210.0" y2="195"/><line x1="234.3" y1="15" x2="234.3" y2="195"/><line x1="258.6" y1="15" x2="258.6" y2="195"/><line x1="282.9" y1="15" x2="282.9" y2="195"/><line x1="307.1" y1="15" x2="307.1" y2="195"/><line x1="331.4" y1="15" x2="331.4" y2="195"/><line x1="355.7" y1="15" x2="355.7" y2="195"/><line x1="380.0" y1="15" x2="380.0" y2="195"/></g><rect x="40" y="15" width="340" height="180" fill="none" stroke="#7a8597"/><g fill="#555" text-anchor="end"><text x="36" y="198.0">0</text><text x="36" y="168.0">400</text><text x="36" y="138.0">800</text><text x="36" y="108.0">1200</text><text x="36" y="78.0">1600</text><text x="36" y="48.0">2000</text><text x="36" y="18.0">2400</text></g><g fill="#555" text-anchor="middle"><text x="40.0" y="206">0</text><text x="88.6" y="206">2</text><text x="137.1" y="206">4</text><text x="185.7" y="206">6</text><text x="234.3" y="206">8</text><text x="282.9" y="206">10</text><text x="331.4" y="206">12</text><text x="380.0" y="206">14</text></g><text x="210" y="218" text-anchor="middle" fill="#555">Σs<tspan font-size="7" dy="2">d</tspan><tspan dy="-2"> in m (von innen nach außen)</tspan></text><text x="46" y="8" fill="#555">p und p<tspan font-size="7" dy="2">s</tspan><tspan dy="-2"> in Pa</tspan></text></svg>
+      <div style="flex:1"><div class="lines"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+    </div>
+  </div>
+
+  <div class="star"><b>⭐ Zusatzaufgabe:</b> In der Nachbarwohnung will der Vermieter innen 8 cm Mineralwolle (μ = 1) <u>ohne Dampfbremse</u> anbringen. Dann gilt an der Grenze Mineralwolle | Altputz: θ = −2,0 °C, Σs<sub>d</sub> = 0,08 m, s<sub>d,ges</sub> = 6,73 m. Prüfe, ob dort Tauwasser ausfällt, und nenne eine Abhilfe.
+    <div class="lines"><div></div></div>
+  </div>
+
+  <div class="fuss"><span>Klimarandbedingungen und p<sub>s</sub>-Werte nach DIN 4108-3 · Schimmelkriterium nach DIN 4108-2</span><span>Seite 2 von 2</span></div>
+</section>
+
+<!-- ================= LÖSUNG (nur #lehrer) ================= -->
+<section class="page loes loesung">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Bauphysik · Feuchteschutz</span><span>Herr H</span></div>
+  <h1 style="font-size:16pt">Lösungsblatt <span class="lbadge">nur Lehrkraft</span></h1>
+  <div class="sub">Arbeitsblatt Feuchteschutz – Taupunkt, Schimmel und Glaser-Verfahren</div>
+
+  <div class="task"><div class="th"><i>1</i>Fachbegriffe</div>
+    <table class="sol">
+      <tr><th style="width:32%">Begriff</th><th>Bedeutung</th></tr>
+      <tr><td>relative Luftfeuchte φ</td><td>Verhältnis von vorhandenem zu maximal möglichem Wasserdampf bei dieser Temperatur (φ = p / p<sub>s</sub>).</td></tr>
+      <tr><td>Taupunkttemperatur θ<sub>s</sub></td><td>Temperatur, bei der die Luft gesättigt ist (φ = 100 %); an kälteren Flächen fällt Tauwasser aus.</td></tr>
+      <tr><td>Diffusionswiderstandszahl μ</td><td>Stoffwert: Wie viel stärker bremst der Stoff Wasserdampf als eine gleich dicke ruhende Luftschicht (Luft: μ = 1).</td></tr>
+      <tr><td>s<sub>d</sub>-Wert</td><td>Dicke einer Luftschicht mit gleichem Diffusionswiderstand wie das Bauteil (s<sub>d</sub> = μ · d).</td></tr>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div class="task"><div class="th"><i>2</i>Luftfeuchte</div>
+      <table class="sol">
+        <tr><th></th><th class="n">50 %</th><th class="n">60 %</th></tr>
+        <tr><td>p<sub>i</sub> = φ · 2337 Pa</td><td class="n">1168 Pa</td><td class="n">1402 Pa</td></tr>
+        <tr><td>θ<sub>s</sub></td><td class="n">9,3 °C</td><td class="n">12,0 °C</td></tr>
+        <tr><td>p<sub>s,min</sub> = p<sub>i</sub> / 0,8</td><td class="n">1460 Pa</td><td class="n">1753 Pa</td></tr>
+        <tr><td>θ<sub>min</sub></td><td class="n">12,6 °C</td><td class="n">15,4 °C</td></tr>
+      </table>
+      <div class="sol" style="margin-top:1mm">p<sub>e</sub> = 0,8 · 401 Pa = <b>321 Pa</b><br>
+      Bsp. θ<sub>s</sub> (50 %): 9 °C + (1168 − 1147)/(1227 − 1147) · 1 K ≈ 9,3 °C</div>
+    </div>
+    <div class="task"><div class="th"><i>3</i>Oberflächen</div>
+      <table class="sol">
+        <tr><th>Stelle</th><th class="n">θ<sub>si</sub></th><th class="c">50 %<br>T / S</th><th class="c">60 %<br>T / S</th></tr>
+        <tr><td>Bestand, Fläche</td><td class="n">12,8</td><td class="c">nein / nein*</td><td class="c">nein / <b>ja</b></td></tr>
+        <tr><td>Bestand, Ecke</td><td class="n">10,5</td><td class="c">nein / <b>ja</b></td><td class="c"><b>ja</b> / <b>ja</b></td></tr>
+        <tr><td>saniert, Fläche</td><td class="n">19,3</td><td class="c">nein / nein</td><td class="c">nein / nein</td></tr>
+      </table>
+      <div class="sol" style="margin-top:1mm">* nur 0,2 K Reserve. Die Außenecke ist eine <b>geometrische Wärmebrücke</b>: kleiner Innen-, großer Außenoberflächenanteil, schlechter Luftaustausch (Möbel) → kälteste Stelle. Schon bei normaler Feuchte Schimmel, bei 60 % sogar Tauwasser. Abhilfe: Stoßlüften, Feuchte unter 50 % halten, Möbel abrücken, dämmen.</div>
+    </div>
+  </div>
+
+  <div class="task"><div class="th"><i>4</i><span>Dampfdrücke sanierte Wand (s<sub>d,ges</sub> = 13,65 m)</span></div>
+    <table class="sol">
+      <tr><th>Grenze / Schicht</th><th class="n">s<sub>d</sub> = μ · d</th><th class="n">Σs<sub>d</sub></th><th class="n">θ</th><th class="n">p<sub>s</sub></th><th class="n">p</th><th class="c">p &lt; p<sub>s</sub>?</th></tr>
+      <tr><td>Oberfläche innen</td><td class="n">–</td><td class="n">0</td><td class="n">19,3</td><td class="n">≈ 2238</td><td class="n">1168</td><td class="c">✓</td></tr>
+      <tr><td>Kalkgipsputz</td><td class="n">10 · 0,015 = 0,15</td><td class="n">0,15</td><td class="n">19,2</td><td class="n">≈ 2224</td><td class="n">1159</td><td class="c">✓</td></tr>
+      <tr><td>Kalksandstein</td><td class="n">25 · 0,24 = 6,00</td><td class="n">6,15</td><td class="n">17,8</td><td class="n">≈ 2037</td><td class="n">786</td><td class="c">✓</td></tr>
+      <tr><td>Kalkzementputz</td><td class="n">25 · 0,02 = 0,50</td><td class="n">6,65</td><td class="n">17,7</td><td class="n">≈ 2024</td><td class="n">755</td><td class="c">✓</td></tr>
+      <tr><td>EPS</td><td class="n">50 · 0,14 = 7,00</td><td class="n">13,65</td><td class="n">−4,8</td><td class="n">≈ 409</td><td class="n">321</td><td class="c">✓</td></tr>
+    </table>
+    <div class="sol" style="margin-top:1mm">Bsp.: p<sub>KS</sub> = 1168 − (1168 − 321) · 6,15 / 13,65 = 1168 − 382 = 786 Pa. Tabellenwerte ±5 Pa sind in Ordnung.</div>
+  </div>
+
+  <div class="fuss"><span>Lösungsblatt · nur für die Lehrkraft</span><span>Lösung 1/2</span></div>
+</section>
+
+<section class="page loes loesung">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Bauphysik · Feuchteschutz</span><span>Herr H</span></div>
+  <div class="task"><div class="th"><i>5</i>Glaser-Diagramm sanierte Wand</div>
+    <svg viewBox="0 0 390 222" width="150mm" style="display:block;margin:0 auto" font-family="Trebuchet MS,Arial" font-size="9"><g stroke="#dbe3ee" stroke-width=".5"><line x1="40" y1="180.0" x2="380" y2="180.0"/><line x1="40" y1="165.0" x2="380" y2="165.0"/><line x1="40" y1="150.0" x2="380" y2="150.0"/><line x1="40" y1="135.0" x2="380" y2="135.0"/><line x1="40" y1="120.0" x2="380" y2="120.0"/><line x1="40" y1="105.0" x2="380" y2="105.0"/><line x1="40" y1="90.0" x2="380" y2="90.0"/><line x1="40" y1="75.0" x2="380" y2="75.0"/><line x1="40" y1="60.0" x2="380" y2="60.0"/><line x1="40" y1="45.0" x2="380" y2="45.0"/><line x1="40" y1="30.0" x2="380" y2="30.0"/><line x1="40" y1="15.0" x2="380" y2="15.0"/><line x1="64.3" y1="15" x2="64.3" y2="195"/><line x1="88.6" y1="15" x2="88.6" y2="195"/><line x1="112.9" y1="15" x2="112.9" y2="195"/><line x1="137.1" y1="15" x2="137.1" y2="195"/><line x1="161.4" y1="15" x2="161.4" y2="195"/><line x1="185.7" y1="15" x2="185.7" y2="195"/><line x1="210.0" y1="15" x2="210.0" y2="195"/><line x1="234.3" y1="15" x2="234.3" y2="195"/><line x1="258.6" y1="15" x2="258.6" y2="195"/><line x1="282.9" y1="15" x2="282.9" y2="195"/><line x1="307.1" y1="15" x2="307.1" y2="195"/><line x1="331.4" y1="15" x2="331.4" y2="195"/><line x1="355.7" y1="15" x2="355.7" y2="195"/><line x1="380.0" y1="15" x2="380.0" y2="195"/></g><rect x="40" y="15" width="340" height="180" fill="none" stroke="#7a8597"/><g fill="#555" text-anchor="end"><text x="36" y="198.0">0</text><text x="36" y="168.0">400</text><text x="36" y="138.0">800</text><text x="36" y="108.0">1200</text><text x="36" y="78.0">1600</text><text x="36" y="48.0">2000</text><text x="36" y="18.0">2400</text></g><g fill="#555" text-anchor="middle"><text x="40.0" y="206">0</text><text x="88.6" y="206">2</text><text x="137.1" y="206">4</text><text x="185.7" y="206">6</text><text x="234.3" y="206">8</text><text x="282.9" y="206">10</text><text x="331.4" y="206">12</text><text x="380.0" y="206">14</text></g><text x="210" y="218" text-anchor="middle" fill="#555">Σs<tspan font-size="7" dy="2">d</tspan><tspan dy="-2"> in m (von innen nach außen)</tspan></text><text x="46" y="8" fill="#555">p und p<tspan font-size="7" dy="2">s</tspan><tspan dy="-2"> in Pa</tspan></text>
+      <g stroke="#7a8597" stroke-dasharray="3 2" stroke-width=".8">
+        <line x1="43.6" y1="15" x2="43.6" y2="195"/><line x1="189.4" y1="15" x2="189.4" y2="195"/><line x1="201.5" y1="15" x2="201.5" y2="195"/><line x1="371.5" y1="15" x2="371.5" y2="195"/>
+      </g>
+      <g font-size="7.5" fill="#444" text-anchor="middle"><text x="116" y="190">Kalksandstein</text><text x="286" y="190">EPS</text><text x="195.5" y="190">Putz</text></g>
+      <polyline fill="none" stroke="#C55A11" stroke-width="2" points="40.0,27.5 40.2,27.6 40.4,27.6 40.5,27.7 40.7,27.7 40.9,27.8 41.1,27.9 41.3,27.9 41.5,28.0 41.6,28.1 41.8,28.1 42.0,28.2 42.2,28.2 42.4,28.3 42.5,28.4 42.7,28.4 42.9,28.5 43.1,28.6 43.3,28.6 43.5,28.7 43.6,28.7 43.6,28.7 50.9,29.4 58.2,30.1 65.5,30.8 72.8,31.5 80.1,32.2 87.4,32.9 94.6,33.6 101.9,34.3 109.2,35.0 116.5,35.7 123.8,36.3 131.1,37.0 138.4,37.7 145.6,38.4 152.9,39.0 160.2,39.7 167.5,40.3 174.8,41.0 182.1,41.7 189.4,42.3 189.4,42.3 190.0,42.4 190.6,42.4 191.2,42.5 191.8,42.5 192.4,42.6 193.0,42.6 193.6,42.7 194.2,42.7 194.8,42.8 195.4,42.8 196.0,42.9 196.6,43.0 197.2,43.0 197.9,43.1 198.5,43.1 199.1,43.2 199.7,43.2 200.3,43.3 200.9,43.3 201.5,43.4 201.5,43.4 210.0,53.8 218.5,63.6 227.0,72.7 235.5,81.3 244.0,89.4 252.5,97.0 261.0,104.1 269.5,110.7 278.0,116.9 286.5,122.7 295.0,128.1 303.5,133.2 312.0,137.9 320.5,142.3 329.0,146.4 337.5,150.3 346.0,154.3 354.5,157.9 363.0,161.3 371.5,164.3"/>
+      <line x1="40" y1="107.4" x2="371.5" y2="170.9" stroke="#1F4E79" stroke-width="2"/>
+      <g font-size="8.5" font-weight="700"><text x="222" y="58" fill="#C55A11">p<tspan font-size="6.5" dy="2">s</tspan><tspan dy="-2"> (Sättigungsdampfdruck)</tspan></text><text x="70" y="128" fill="#1F4E79">p (Teildruck)</text></g>
+    </svg>
+    <div class="sol" style="margin-top:2mm">Die p-Gerade liegt überall <b>unter</b> der p<sub>s</sub>-Kurve – sie berührt oder schneidet sie nicht. → <b>Kein Tauwasser</b> in der Wand; ein weiterer Nachweis (Tauwasser-/Verdunstungsmenge) entfällt. Grund: Das Mauerwerk liegt auf der warmen Seite (p<sub>s</sub> ≈ 2000 Pa), der Temperaturabfall und damit der Abfall von p<sub>s</sub> passiert erst in der Dämmung, wo der Dampfdruck schon gesunken ist. Engste Stelle: außen am EPS (409 Pa zu 321 Pa).</div>
+  </div>
+
+  <div class="star sol"><b>⭐ Zusatz:</b> p = 1168 − (1168 − 321) · 0,08 / 6,73 ≈ <b>1158 Pa</b> &nbsp;·&nbsp; p<sub>s</sub>(−2,0 °C) = <b>517 Pa</b><br>
+    p ≫ p<sub>s</sub> → <b>Tauwasser</b> an der Grenze Mineralwolle | Altputz. Die offene Mineralwolle bremst den Dampf kaum (s<sub>d</sub> = 0,08 m), aber dahinter ist es kalt.
+    Abhilfe: raumseitig Dampfbremse (großes s<sub>d</sub>, z. B. ≥ 10 m bzw. feuchtevariabel) luftdicht verkleben, oder kapillaraktive Innendämmung (z. B. Kalziumsilikat) mit Nachweis – besser: außen dämmen wie im Haupthaus. Faustregel: <i>innen dichter als außen</i>.</div>
+
+  <div class="box sol" style="margin-top:3mm"><b>Didaktischer Hinweis:</b> Aufgabe 3 verbindet sich direkt mit dem Escape Room „Akte Schimmelhaus“. Für die Zusatzaufgabe reicht der Vergleich in einem Punkt; ein vollständiges Glaser-Diagramm zur Innendämmung eignet sich als Hausaufgabe (Diagramm aus Aufgabe 5 neu zeichnen).</div>
+  <div class="fuss"><span>Lösungsblatt · nur für die Lehrkraft</span><span>Lösung 2/2</span></div>
+</section>
+
+<script>
+(function(){
+  function check(){
+    var on = /^#lehrer/i.test(location.hash) && (!window.LWGate || window.LWGate.unlocked());
+    document.documentElement.classList.toggle("lehrer", on);
+    var h = document.getElementById("hint");
+    if (h) h.textContent = on ? "Lehrkraft-Ansicht: Lösungsblatt wird als Seite 3–4 mitgedruckt" : "Tipp: Im Druckfenster „Als PDF speichern“ wählen · Ränder: keine";
+  }
+  window.addEventListener("hashchange", check);
+  window.addEventListener("load", check);
+  setTimeout(check, 400); setTimeout(check, 1500);
+})();
+</script>
+</body>
+</html>
