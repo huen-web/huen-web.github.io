@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Feuchteschutz · Übungsseite</title>
+<style>
+:root{
+  --bg:#f3f7f9;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#0e7490;--acc2:#0b5f75;--accSoft:#e0f4f8;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f3f7f9e8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "feuchteschutz-ing-v1",
+  subject: "Bauphysik · Ingenieurwissenschaften",
+  title: "Feuchteschutz",
+  intro: "Luftfeuchte, Taupunkt, Diffusion, Glaser-Verfahren und Schimmelnachweis – trainiere Schritt für Schritt mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert. Dezimalzahlen mit Komma oder Punkt eingeben.",
+  teacher: "Übungsseite Feuchteschutz",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Begriffe und Grundlagen",        xp:10, icon:"💧"},
+    standard: {name:"Standard", text:"Typische Rechenaufgaben",        xp:15, icon:"📐"},
+    profi:    {name:"Profi",    text:"Nachweise und Bewertung",        xp:20, icon:"🏗️"}
+  },
+  missions: [
+    { id:"feuchte", icon:"💧", title:"Luftfeuchte & Taupunkt", sub:"φ · p · p_sat · θ_s",
+      basis:[
+        {type:"choice", q:"Was beschreibt die relative Luftfeuchte φ?", options:["Die Wassermasse pro m³ Luft","Das Verhältnis von vorhandenem Dampfdruck zum Sättigungsdampfdruck","Die Temperatur, bei der Wasser siedet"], a:1, hint:"Es ist ein Verhältnis – deshalb in %.", explain:"φ = p / p_sat. Sie sagt, wie viel Prozent der maximal möglichen Dampfmenge vorhanden ist."},
+        {type:"truefalse", q:"Warme Luft kann mehr Wasserdampf aufnehmen als kalte Luft.", a:true, hint:"Denk an p_sat bei 0 °C und bei 20 °C.", explain:"Richtig: p_sat steigt mit der Temperatur stark an (0 °C: 611 Pa, 20 °C: 2337 Pa)."},
+        {type:"gap", q:"Bei φ = ___ % ist die Luft mit Wasserdampf gesättigt.", a:["100"], hint:"Mehr geht nicht.", explain:"Bei 100 % ist p = p_sat – weiterer Dampf kondensiert."},
+        {type:"choice", q:"Die Taupunkttemperatur ist die Temperatur, bei der …", options:["die Luft gefriert","die relative Feuchte 100 % erreicht und Tauwasser ausfällt","die absolute Feuchte null wird"], a:1, hint:"Morgens auf der Wiese …", explain:"Am Taupunkt gilt p = p_sat(θ_s) – die Luft ist gesättigt, Wasser kondensiert."},
+        {type:"truefalse", q:"Kühlt Luft ab, ohne dass ihr Feuchte entzogen wird, bleibt die relative Feuchte gleich.", a:false, hint:"p bleibt gleich – was passiert mit p_sat?", explain:"Falsch: p bleibt gleich, p_sat sinkt → φ = p/p_sat steigt."},
+        {type:"choice", q:"In welcher Einheit gibt man den Wasserdampf-Partialdruck an?", options:["Pa","W/(m·K)","kg/m³"], a:0, hint:"Es ist ein Druck.", explain:"Dampfdrücke werden in Pascal (Pa) angegeben."}
+      ],
+      standard:[
+        {type:"gap", q:"Innenluft 20 °C (p_sat = 2337 Pa), φ = 50 %. Dampfdruck p = ___ Pa", a:["1169","1168","1168,5"], hint:"p = φ · p_sat", explain:"p = 0,50 · 2337 Pa ≈ 1169 Pa."},
+        {type:"gap", q:"p = 1169 Pa, Lufttemperatur 15 °C (p_sat = 1705 Pa). φ ≈ ___ %", a:["69","68,6","68,5","68,56"], hint:"φ = p / p_sat", explain:"φ = 1169 / 1705 ≈ 0,686 → ca. 69 %."},
+        {type:"choice", q:"Innenluft 20 °C / 50 %. Die Taupunkttemperatur liegt etwa bei …", options:["3 °C","9,3 °C","15 °C"], a:1, hint:"Suche die Temperatur mit p_sat ≈ 1169 Pa.", explain:"p_sat(9,3 °C) ≈ 1169 Pa → θ_s ≈ 9,3 °C."},
+        {type:"truefalse", q:"Eine Fensteroberfläche mit 8 °C beschlägt bei Raumluft 20 °C / 50 %.", a:true, hint:"Vergleiche mit dem Taupunkt.", explain:"8 °C liegt unter dem Taupunkt von ca. 9,3 °C → Tauwasser."},
+        {type:"sort", q:"Sortiere nach steigendem Sättigungsdampfdruck.", items:["−10 °C","0 °C","10 °C","20 °C"], hint:"Je wärmer, desto …", explain:"260 Pa < 611 Pa < 1228 Pa < 2337 Pa."},
+        {type:"choice", q:"Außenluft 0 °C / 80 % (p_sat = 611 Pa) wird im Raum auf 20 °C (p_sat = 2337 Pa) erwärmt. Ihre relative Feuchte …", options:["steigt auf über 100 %","bleibt bei 80 %","sinkt auf etwa 21 %"], a:2, hint:"p = 0,8 · 611 Pa bleibt gleich.", explain:"p = 489 Pa; φ = 489 / 2337 ≈ 21 %. Deshalb trocknet Lüften im Winter."}
+      ],
+      profi:[
+        {type:"gap", q:"Raumluft 22 °C (p_sat = 2645 Pa), φ = 60 %. Dampfdruck p ≈ ___ Pa", a:["1587","1590"], hint:"p = φ · p_sat", explain:"p = 0,60 · 2645 Pa ≈ 1587 Pa."},
+        {type:"choice", q:"Raumluft 20 °C / 65 % (p ≈ 1519 Pa). Der Taupunkt liegt etwa bei …", options:["9,3 °C","13,2 °C","16,5 °C"], a:1, hint:"p_sat(13 °C) ≈ 1497 Pa.", explain:"p_sat(13,2 °C) ≈ 1519 Pa → θ_s ≈ 13,2 °C. Höhere Feuchte → höherer Taupunkt."},
+        {type:"gap", q:"Gesättigte Luft bei 20 °C enthält ≈ 17,3 g/m³ Wasserdampf. Bei φ = 50 % sind es ≈ ___ g/m³.", a:["8,65","8,7","8,6"], hint:"φ gilt auch für die Dampfkonzentration.", explain:"0,50 · 17,3 g/m³ ≈ 8,65 g/m³."},
+        {type:"truefalse", q:"Zwei Räume haben beide 50 % rel. Feuchte – einer 18 °C, einer 24 °C. Beide enthalten gleich viel Wasserdampf pro m³.", a:false, hint:"50 % wovon?", explain:"Falsch: 50 % des jeweiligen Sättigungswerts – der wärmere Raum enthält deutlich mehr Dampf."},
+        {type:"choice", q:"Ein Kaltwasserrohr (12 °C) läuft durch einen Raum mit 20 °C. Ab welcher rel. Feuchte schwitzt es? (p_sat(12 °C) = 1402 Pa, p_sat(20 °C) = 2337 Pa)", options:["ab ca. 45 %","ab ca. 60 %","ab ca. 80 %"], a:1, hint:"Tauwasser, wenn p ≥ p_sat(12 °C).", explain:"φ = 1402 / 2337 ≈ 0,60 → ab ca. 60 % bildet sich Tauwasser am Rohr."},
+        {type:"sort", q:"Bringe die Schritte zur Bestimmung des Taupunkts in die richtige Reihenfolge.", items:["p_sat bei Lufttemperatur ablesen","Dampfdruck p = φ · p_sat berechnen","In der Tabelle die Temperatur mit p_sat = p suchen","Taupunkttemperatur θ_s ablesen"], hint:"Erst den Dampfdruck der Luft kennen.", explain:"p_sat(θ) → p = φ · p_sat → Temperatur mit p_sat = p → θ_s."}
+      ]},
+    { id:"diffusion", icon:"🧱", title:"Wasserdampfdiffusion", sub:"µ · s_d · Schichtenfolge",
+      basis:[
+        {type:"choice", q:"Die Wasserdampf-Diffusionswiderstandszahl µ gibt an, …", options:["wie viel Wärme ein Stoff leitet","wie viel mal dichter ein Stoff gegenüber Wasserdampf ist als eine gleich dicke Luftschicht","wie viel Wasser ein Stoff kapillar aufnimmt"], a:1, hint:"Vergleich mit ruhender Luft.", explain:"µ ist dimensionslos und bezieht sich auf ruhende Luft (µ = 1)."},
+        {type:"gap", q:"Ruhende Luft hat die Diffusionswiderstandszahl µ = ___", a:["1"], hint:"Sie ist der Bezugswert.", explain:"Luft: µ = 1 – alle anderen Stoffe werden damit verglichen."},
+        {type:"gap", q:"Wasserdampfdiffusionsäquivalente Luftschichtdicke: s_d = µ · ___", a:["d"], hint:"Formelzeichen der Schichtdicke.", explain:"s_d = µ · d (d in m) → s_d in m."},
+        {type:"truefalse", q:"Der s_d-Wert wird in Metern angegeben.", a:true, hint:"µ ist dimensionslos.", explain:"Richtig: µ ohne Einheit · d in m → s_d in m."},
+        {type:"choice", q:"Im Winter diffundiert Wasserdampf durch eine Außenwand meist …", options:["von außen nach innen","von innen nach außen","gar nicht"], a:1, hint:"Wo ist der Dampfdruck höher?", explain:"Innen ist p höher (warm, feucht) → Diffusion nach außen."},
+        {type:"gap", q:"Schicht mit µ = 10 und d = 0,2 m → s_d = ___ m", a:["2"], hint:"s_d = µ · d", explain:"10 · 0,2 m = 2 m."}
+      ],
+      standard:[
+        {type:"gap", q:"Mauerwerk µ = 10, d = 0,24 m → s_d = ___ m", a:["2,4"], hint:"s_d = µ · d", explain:"10 · 0,24 m = 2,4 m."},
+        {type:"gap", q:"Mineralwolle µ = 1, d = 0,16 m → s_d = ___ m", a:["0,16"], hint:"µ = 1 wie Luft.", explain:"1 · 0,16 m = 0,16 m – sehr diffusionsoffen."},
+        {type:"choice", q:"Nach DIN 4108-3 gilt eine Schicht mit s_d ≤ 0,5 m als …", options:["diffusionsoffen","diffusionshemmend","diffusionsdicht"], a:0, hint:"Kleiner Wert = wenig Widerstand.", explain:"s_d ≤ 0,5 m: diffusionsoffen."},
+        {type:"choice", q:"Eine Schicht mit s_d ≥ 1500 m gilt nach DIN 4108-3 als …", options:["diffusionsoffen","diffusionshemmend","diffusionsdicht"], a:2, hint:"Sehr großer Widerstand.", explain:"s_d ≥ 1500 m: diffusionsdicht. Dazwischen: diffusionshemmend."},
+        {type:"truefalse", q:"Der s_d-Wert eines Bauteils ist die Summe der s_d-Werte aller Schichten.", a:true, hint:"Widerstände in Reihe …", explain:"Richtig: s_d,ges = Σ µᵢ · dᵢ."},
+        {type:"sort", q:"Sortiere nach steigendem s_d-Wert.", items:["Mineralwolle: µ = 1, d = 0,10 m","Putz: µ = 15, d = 0,015 m","Mauerwerk: µ = 10, d = 0,24 m","Dampfbremse: s_d = 20 m"], hint:"Jeweils µ · d rechnen.", explain:"0,10 m < 0,225 m < 2,4 m < 20 m."}
+      ],
+      profi:[
+        {type:"gap", q:"Wand: Innenputz s_d = 0,2 m · Mauerwerk µ = 8, d = 0,30 m · Dämmung µ = 1, d = 0,12 m. s_d,ges = ___ m", a:["2,72"], hint:"Erst jede Schicht, dann addieren.", explain:"0,2 + 2,4 + 0,12 = 2,72 m."},
+        {type:"choice", q:"Faustregel für ein diffusionstechnisch günstiges Bauteil:", options:["s_d-Werte nehmen von innen nach außen ab","s_d-Werte nehmen von innen nach außen zu","Die äußerste Schicht ist am dichtesten"], a:0, hint:"Feuchte soll leichter hinaus als hinein.", explain:"„Innen dicht, außen offen“ – so kann Feuchte nach außen abtrocknen."},
+        {type:"gap", q:"Eine Folie hat s_d = 100 m bei d = 0,2 mm. Ihre Diffusionswiderstandszahl µ = ___", a:["500000"], hint:"µ = s_d / d – d in Metern!", explain:"µ = 100 m / 0,0002 m = 500 000."},
+        {type:"truefalse", q:"Eine Dampfbremse auf der Außenseite (kalten Seite) einer Wärmedämmung ist bauphysikalisch günstig.", a:false, hint:"Wo würde sich die Feuchte stauen?", explain:"Falsch: Außen dicht staut Dampf im kalten Bereich → Tauwassergefahr. Dampfbremsen gehören auf die warme Seite."},
+        {type:"gap", q:"Diffusionsstrom g = Δp / (1,5·10⁶ · s_d) mit g in kg/(m²·h). Δp = 1500 Pa, s_d = 10 m → g = ___ g/(m²·h)", a:["0,1"], hint:"Erst in kg/(m²·h) rechnen, dann · 1000.", explain:"1500 / (1,5·10⁷) = 1·10⁻⁴ kg/(m²·h) = 0,1 g/(m²·h)."},
+        {type:"choice", q:"Was leistet eine feuchtevariable Dampfbremse?", options:["Im Winter dichter, im Sommer offener – Rücktrocknung nach innen möglich","Sie ist immer diffusionsdicht","Sie ersetzt die Wärmedämmung"], a:0, hint:"Ihr s_d hängt von der Umgebungsfeuchte ab.", explain:"Bei trockener Winterluft hoher s_d, bei feuchter Sommerluft niedriger s_d → Bauteil kann austrocknen."}
+      ]},
+    { id:"glaser", icon:"📉", title:"Glaser-Verfahren", sub:"Tauwasser im Bauteil",
+      basis:[
+        {type:"choice", q:"Wofür nutzt man das Glaser-Verfahren?", options:["Berechnung des U-Werts","Abschätzung von Tauwasser im Bauteilinneren infolge Diffusion","Schallschutznachweis"], a:1, hint:"Es geht um Dampfdruck im Bauteil.", explain:"Glaser: vereinfachter Nachweis für Tauwasserbildung durch Wasserdampfdiffusion (DIN 4108-3)."},
+        {type:"truefalse", q:"Das Glaser-Verfahren rechnet stationär, also mit konstanten Randbedingungen.", a:true, hint:"Feste Klimawerte für eine ganze Periode.", explain:"Richtig – instationäre Effekte (z. B. Sorption, Regen) werden nicht erfasst."},
+        {type:"choice", q:"Auf der x-Achse des Glaser-Diagramms trägt man auf …", options:["die Schichtdicken d","die s_d-Werte der Schichten","die Temperaturen"], a:1, hint:"Damit der Dampfdruckverlauf eine Gerade wird.", explain:"Über den s_d-Werten aufgetragen verläuft der Dampfdruck ohne Tauwasser geradlinig."},
+        {type:"truefalse", q:"Tauwasser fällt aus, wenn der Dampfdruck p den Sättigungsdampfdruck p_sat erreichen würde.", a:true, hint:"p kann nicht größer als p_sat werden.", explain:"Richtig: Wo die Gerade p_sat schneiden würde, entsteht Tauwasser."},
+        {type:"gap", q:"Tauperiode nach DIN 4108-3 – innen: 20 °C und ___ % relative Feuchte.", a:["50"], hint:"Übliches Wohnklima.", explain:"Innen: θi = 20 °C, φi = 50 %."},
+        {type:"gap", q:"Tauperiode nach DIN 4108-3 – außen: −5 °C und ___ % relative Feuchte.", a:["80"], hint:"Winterliche Außenluft ist recht feucht.", explain:"Außen: θe = −5 °C, φe = 80 %."}
+      ],
+      standard:[
+        {type:"gap", q:"Die Tauperiode dauert nach DIN 4108-3 ___ Tage.", a:["90"], hint:"Ein Vierteljahr.", explain:"90 Tage = 2160 Stunden."},
+        {type:"gap", q:"θi = 20 °C, θe = −5 °C, R_T = 4,0 m²K/W. Bis zur Schichtgrenze ist R = 1,0 m²K/W (inkl. R_si). Temperatur dort: ___ °C", a:["13,75","13,8"], hint:"θ = θi − (θi − θe) · R / R_T", explain:"20 − 25 · 1,0 / 4,0 = 13,75 °C."},
+        {type:"choice", q:"Die Dampfdruckgerade berührt die p_sat-Kurve NICHT. Das bedeutet …", options:["Es fällt Tauwasser aus","Es fällt rechnerisch kein Tauwasser aus","Das Bauteil ist luftundicht"], a:1, hint:"p bleibt überall unter p_sat.", explain:"Liegt p überall unter p_sat, entsteht rechnerisch kein Tauwasser."},
+        {type:"truefalse", q:"Je größer der Wärmedurchlasswiderstand einer Schicht, desto stärker fällt die Temperatur in ihr ab.", a:true, hint:"Temperaturabfall ∝ R.", explain:"Richtig: Der Temperaturabfall ist proportional zu R – in der Dämmung fällt die Temperatur am stärksten."},
+        {type:"sort", q:"Bringe die Schritte des Glaser-Verfahrens in die richtige Reihenfolge.", items:["Temperaturverlauf durch die Schichten berechnen","p_sat an jeder Schichtgrenze bestimmen","p_sat über den s_d-Werten auftragen","Gerade von p_i nach p_e zeichnen (ggf. Tangenten an p_sat)","Tauwassermenge und Verdunstung beurteilen"], hint:"Ohne Temperaturen kein p_sat.", explain:"Temperaturen → p_sat → Diagramm → Dampfdruckverlauf → Bewertung."},
+        {type:"choice", q:"Außen: −5 °C, 80 %, p_sat(−5 °C) = 401 Pa. Außendampfdruck p_e ≈ …", options:["321 Pa","401 Pa","1169 Pa"], a:0, hint:"p = φ · p_sat", explain:"0,80 · 401 Pa ≈ 321 Pa."}
+      ],
+      profi:[
+        {type:"gap", q:"p_i = 1169 Pa, p_e = 321 Pa. Dampfdruckdifferenz Δp = ___ Pa", a:["848"], hint:"Innen minus außen.", explain:"1169 − 321 = 848 Pa – treibende Kraft der Diffusion."},
+        {type:"gap", q:"Tauwasserstrom g = 0,1 g/(m²·h) über die Tauperiode von 2160 h → m_W = ___ kg/m²", a:["0,216","0,22"], hint:"g · t, dann in kg umrechnen.", explain:"0,1 · 2160 = 216 g/m² = 0,216 kg/m²."},
+        {type:"choice", q:"Zulässige Tauwassermasse an Grenzflächen, wo eine Schicht kein Wasser kapillar aufnehmen kann (z. B. Mineralwolle an Folie), nach DIN 4108-3:", options:["0,5 kg/m²","1,0 kg/m²","5 kg/m²"], a:0, hint:"Strenger als der allgemeine Grenzwert.", explain:"Allgemein 1,0 kg/m², an nicht kapillar saugfähigen Grenzflächen 0,5 kg/m²."},
+        {type:"truefalse", q:"Nachweis erfüllt: An der Grenzfläche Mineralwolle/Folie fallen 0,8 kg/m² an, und alles verdunstet wieder.", a:false, hint:"Welcher Grenzwert gilt hier?", explain:"Falsch: Hier gilt 0,5 kg/m² – 0,8 kg/m² ist zu viel, auch wenn es verdunstet."},
+        {type:"choice", q:"Bei Holz darf das Tauwasser die Masse höchstens erhöhen um …", options:["1 %","5 %","20 %"], a:1, hint:"Holzwerkstoffe: 3 %.", explain:"Holz: max. 5 M.-%, Holzwerkstoffe: max. 3 M.-% (DIN 4108-3)."},
+        {type:"choice", q:"Was muss im Glaser-Nachweis zusätzlich zur Mengenbegrenzung gelten?", options:["Verdunstungsmasse ≥ Tauwassermasse","U-Wert ≤ 0,24 W/(m²K)","s_d innen < 0,5 m"], a:0, hint:"Es darf sich nichts über die Jahre ansammeln.", explain:"Das Tauwasser muss in der Verdunstungsperiode wieder vollständig austrocknen können."}
+      ]},
+    { id:"schimmel", icon:"🌡️", title:"Oberfläche & Schimmel", sub:"θ_si · f_Rsi · Wärmebrücken",
+      basis:[
+        {type:"truefalse", q:"Schimmel kann auch ohne Tauwasser entstehen – schon ab dauerhaft ca. 80 % relativer Feuchte an der Oberfläche.", a:true, hint:"Darauf beruht der Nachweis nach DIN 4108-2.", explain:"Richtig: Schimmelpilze brauchen kein flüssiges Wasser – ca. 80 % Oberflächenfeuchte reichen."},
+        {type:"choice", q:"Wo ist das Schimmelrisiko meist am größten?", options:["In der Mitte einer gedämmten Wand","An Außenecken und Wärmebrücken","An einer Innenwand zwischen zwei beheizten Räumen"], a:1, hint:"Wo ist die Oberfläche am kältesten?", explain:"An Ecken und Wärmebrücken ist die Oberflächentemperatur am niedrigsten."},
+        {type:"choice", q:"Was erhöht die raumseitige Oberflächentemperatur einer Außenwand?", options:["Bessere Wärmedämmung","Große Möbel direkt vor die Wand stellen","Die Raumtemperatur senken"], a:0, hint:"Weniger Wärmeverlust …", explain:"Bessere Dämmung (kleinerer U-Wert) → wärmere Innenoberfläche."},
+        {type:"gap", q:"Für den Schimmelnachweis gilt innen der Wärmeübergangswiderstand R_si = ___ m²K/W.", a:["0,25"], hint:"Größer als die üblichen 0,13 – auf der sicheren Seite.", explain:"R_si = 0,25 m²K/W (DIN 4108-2) berücksichtigt z. B. Möbel und Ecken."},
+        {type:"truefalse", q:"Stoßlüften senkt im Winter die absolute Feuchte im Raum.", a:true, hint:"Kalte Außenluft enthält wenig Dampf.", explain:"Richtig: Feuchte Raumluft wird gegen trockene Außenluft getauscht."},
+        {type:"choice", q:"Eine Wärmebrücke ist …", options:["ein Bereich mit erhöhtem Wärmestrom","ein Lüftungsgerät","eine Dampfbremse"], a:0, hint:"Wärme „überbrückt“ die Dämmung.", explain:"Wärmebrücken: örtlich mehr Wärmeverlust, niedrigere Innenoberflächentemperatur."}
+      ],
+      standard:[
+        {type:"gap", q:"θi = 20 °C, θe = −5 °C, θ_si = 15 °C. Temperaturfaktor f_Rsi = (θ_si − θe) / (θi − θe) = ___", a:["0,8","0,80"], hint:"Achtung: minus minus 5.", explain:"(15 + 5) / (20 + 5) = 20 / 25 = 0,80."},
+        {type:"gap", q:"Mindestanforderung nach DIN 4108-2 an Wärmebrücken: f_Rsi ≥ ___", a:["0,7","0,70"], hint:"Entspricht 12,6 °C bei −5 °C außen.", explain:"f_Rsi ≥ 0,70."},
+        {type:"choice", q:"Bei 20 °C / 50 % innen darf die Oberfläche nach dem 80-%-Kriterium nicht kälter werden als …", options:["9,3 °C","12,6 °C","17 °C"], a:1, hint:"Nicht der Taupunkt – sondern 80 % Oberflächenfeuchte.", explain:"Bei 12,6 °C erreicht die Oberflächenfeuchte 80 %."},
+        {type:"gap", q:"U = 0,25 W/(m²K), R_si = 0,25 m²K/W, θi = 20 °C, θe = −5 °C. θ_si = θi − U · R_si · (θi − θe) = ___ °C", a:["18,4","18,44","18,438","18,43"], hint:"0,25 · 0,25 · 25 = ?", explain:"20 − 1,5625 ≈ 18,4 °C – unkritisch."},
+        {type:"truefalse", q:"Ein Anschlussdetail mit f_Rsi = 0,65 erfüllt die Mindestanforderung.", a:false, hint:"Grenzwert 0,70.", explain:"Falsch: 0,65 < 0,70 – das Detail muss verbessert werden."},
+        {type:"sort", q:"Sortiere von geringem zu hohem Schimmelrisiko (innen 20 °C / 50 %).", items:["θ_si = 18 °C","θ_si = 15 °C","θ_si = 12 °C","θ_si = 9 °C"], hint:"Kälter = feuchter an der Oberfläche.", explain:"Je kälter die Oberfläche, desto höher die Oberflächenfeuchte; 12 °C liegt schon unter 12,6 °C, 9 °C unter dem Taupunkt."}
+      ],
+      profi:[
+        {type:"gap", q:"Wärmebrücke mit f_Rsi = 0,6, θi = 20 °C, θe = −5 °C → θ_si = ___ °C", a:["10"], hint:"θ_si = θe + f_Rsi · (θi − θe)", explain:"−5 + 0,6 · 25 = 10 °C."},
+        {type:"choice", q:"θ_si = 10 °C bei 20 °C / 50 % innen (p = 1169 Pa, p_sat(10 °C) = 1228 Pa). Oberflächenfeuchte ≈ …", options:["48 %","80 %","95 %"], a:2, hint:"φ_si = p / p_sat(θ_si)", explain:"1169 / 1228 ≈ 95 % – Schimmel sehr wahrscheinlich, fast Tauwasser."},
+        {type:"gap", q:"Woher kommen 12,6 °C? Nötiger Mindestwert p_sat = p / 0,8 = 1169 Pa / 0,8 ≈ ___ Pa", a:["1461","1460","1461,25"], hint:"Teilen durch 0,8.", explain:"1169 / 0,8 ≈ 1461 Pa → diese p_sat gehört zu ca. 12,6 °C."},
+        {type:"truefalse", q:"Bei Innendämmung ohne Dampfbremse und ohne kapillaraktives System kann Tauwasser zwischen Dämmung und alter Wand entstehen.", a:true, hint:"Die alte Wand wird kalt.", explain:"Richtig: Die alte Wand liegt nun auf der kalten Seite – warmfeuchte Luft kann dort kondensieren."},
+        {type:"choice", q:"Wohnung mit 20 °C / 65 % (Taupunkt ≈ 13,2 °C). Welche Aussage stimmt?", options:["f_Rsi = 0,70 ist hier sicher ausreichend","Selbst mit f_Rsi = 0,70 (θ_si = 12,5 °C) bildet sich Tauwasser – Raumfeuchte senken!","Die Raumfeuchte spielt keine Rolle"], a:1, hint:"12,5 °C mit 13,2 °C vergleichen.", explain:"12,5 °C < 13,2 °C → Tauwasser. Der Nachweis setzt 50 % innen voraus – Nutzerverhalten zählt."},
+        {type:"choice", q:"Welche Maßnahme senkt das Schimmelrisiko an einer Außenecke dauerhaft am wirksamsten?", options:["Außendämmung – die Wärmebrücke entschärfen","Die Wand mit Dispersionsfarbe streichen","Die Heizung nachts ganz abschalten"], a:0, hint:"Ursache statt Symptom.", explain:"Außendämmung hebt θ_si an der Ecke deutlich an."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Luftfeuchte", rows:[["Relative Feuchte","φ = p / p_sat"],["Dampfdruck","p = φ · p_sat"],["Taupunkt θ_s","Temperatur, bei der p_sat(θ_s) = p"],["Beispiel","20 °C / 50 % → p ≈ 1169 Pa → θ_s ≈ 9,3 °C"]]},
+    {title:"Sättigungsdampfdruck p_sat", rows:[["−10 °C","260 Pa"],["−5 °C","401 Pa"],["0 °C","611 Pa"],["5 °C","872 Pa"],["10 °C","1228 Pa"],["12,6 °C","≈ 1460 Pa"],["15 °C","1705 Pa"],["20 °C","2337 Pa"]]},
+    {title:"Diffusion", rows:[["s_d-Wert","s_d = µ · d (in m); Bauteil: Σ µᵢ · dᵢ"],["Luft","µ = 1"],["Einstufung (DIN 4108-3)","offen: s_d ≤ 0,5 m · hemmend: 0,5 m < s_d < 1500 m · dicht: s_d ≥ 1500 m"],["Faustregel","innen dicht, außen offen"],["Diffusionsstrom (Näherung)","g = Δp / (1,5·10⁶ · s_d) in kg/(m²·h)"]]},
+    {title:"Glaser-Verfahren (DIN 4108-3)", rows:[["Tauperiode","90 Tage = 2160 h · innen 20 °C / 50 % · außen −5 °C / 80 %"],["Temperaturverlauf","θ(x) = θi − (θi − θe) · R(x) / R_T"],["Diagramm","x-Achse: s_d · y-Achse: p und p_sat"],["Grenzwerte Tauwasser","≤ 1,0 kg/m² · an nicht kapillar saugfähigen Grenzflächen ≤ 0,5 kg/m²"],["Holz / Holzwerkstoffe","Massezunahme ≤ 5 % / ≤ 3 %"],["Austrocknung","Verdunstungsmasse ≥ Tauwassermasse"]]},
+    {title:"Schimmel & Oberfläche (DIN 4108-2)", rows:[["Temperaturfaktor","f_Rsi = (θ_si − θe) / (θi − θe) ≥ 0,70"],["Oberflächentemperatur","θ_si = θi − U · R_si · (θi − θe)"],["Kriterium","φ_si ≤ 80 % → θ_si ≥ 12,6 °C (bei 20 °C / 50 %)"],["Wärmeübergang","R_si = 0,25 m²K/W (Schimmelnachweis) · R_se = 0,04 m²K/W"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Prüf noch einmal die Einheiten.","Kein Problem – Fehler gehören zum Ingenieursalltag.","Nicht ganz. Rechne den Schritt noch einmal nach.","Noch nicht – lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! 🎉","Sauber gerechnet! 💪","Genau so! ✅","Nachweis erbracht! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Neuling","Tauwasser-Detektiv:in","Diffusions-Profi","Bauphysik-Könner:in","Glaser-Expert:in","Feuchteschutz-Meister:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#0e7490","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
