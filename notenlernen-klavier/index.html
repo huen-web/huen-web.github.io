@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Noten lernen am Klavier · Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#0f4c81;--acc2:#0a3a63;--accSoft:#e4eef8;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+.cheat td:first-child{width:38%}
+.vis{margin:2px auto 10px;color:var(--ink)}.vis svg{max-width:100%;height:auto;display:block;margin:0 auto}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "notenlernen-klavier-v1",
+  subject: "Musik · Klavier",
+  title: "Noten lernen am Klavier",
+  intro: "Violinschlüssel, Bassschlüssel, Tasten und Rhythmus: Lies die Noten, finde die Tasten und sammle XP und Abzeichen. Wir benutzen die deutschen Notennamen (h statt B, b für das erniedrigte h). Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Herr H",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Noten im System und weiße Tasten", xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Hilfslinien, Vorzeichen, Noten-Wörter", xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Oktavlagen, Tonarten, knifflige Rhythmen", xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"violin", icon:"🎼", title:"Violinschlüssel", sub:"rechte Hand · Noten lesen",
+      basis:[
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["e4"]}, options:["e","g","c"], a:0, hint:"Sie liegt auf der untersten Linie.", explain:"Unterste Linie im Violinschlüssel = e."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["g4"]}, options:["a","f","g"], a:2, hint:"Um diese Linie windet sich der Violinschlüssel.", explain:"2. Linie von unten = g. Deshalb heißt der Violinschlüssel auch G-Schlüssel."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["f5"]}, options:["e","f","d"], a:1, hint:"Oberste Linie.", explain:"Oberste Linie im Violinschlüssel = f."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["a4"]}, options:["a","h","g"], a:0, hint:"Zweiter Zwischenraum von unten – direkt über dem g.", explain:"2. Zwischenraum = a."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["c4"]}, options:["d","h","c"], a:2, hint:"Sie hat eine eigene kleine Hilfslinie unter dem System.", explain:"Mit einer Hilfslinie unten: das c' – das „mittlere C“ am Klavier."},
+        {type:"truefalse", q:"Der Violinschlüssel legt fest, dass auf der 2. Linie von unten das g liegt.", a:true, hint:"Schau, wo die Spirale des Schlüssels endet.", explain:"Richtig – darum heißt er auch G-Schlüssel."},
+        {type:"gap", q:"Die Noten in den vier Zwischenräumen (von unten) ergeben das Wort ___.", staff:{clef:"treble",notes:["f4","a4","c5","e5"]}, a:["FACE","face"], hint:"Lies die vier Noten von links nach rechts.", explain:"f – a – c – e: FACE. Ein beliebter Merksatz für die Zwischenräume."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["b4"]}, options:["b","h","a"], a:1, hint:"Mittellinie. Achtung, deutsche Notennamen!", explain:"Mittellinie = h. Im Englischen heißt sie B – im Deutschen ist b das erniedrigte h."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["d5"]}, options:["d","c","e"], a:0, hint:"4. Linie von unten.", explain:"Linien von unten: e – g – h – d – f. Die 4. Linie ist d."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["a5"]}, options:["g","h","a"], a:2, hint:"Eine Hilfslinie über dem System.", explain:"Über dem f (oberste Linie) folgen g (darüber) und a (1. Hilfslinie)."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["d4"]}, options:["c","d","e"], a:1, hint:"Direkt unter der untersten Linie.", explain:"Unter dem e (unterste Linie) hängt das d."},
+        {type:"gap", q:"Welches Wort ergeben die Noten? ___", staff:{clef:"treble",notes:["a4","f4","f4","e4"]}, a:["affe"], hint:"Vier Noten, zwei davon gleich.", explain:"a – f – f – e: AFFE."},
+        {type:"gap", q:"Welches Wort ergeben die Noten? ___", staff:{clef:"treble",notes:["c5","a4","f4","e4"]}, a:["cafe","café"], hint:"Hier kann man Kaffee trinken.", explain:"c – a – f – e: CAFE."},
+        {type:"sort", q:"Sortiere die Linien des Violinschlüssels von unten nach oben.", items:["e","g","h","d","f"], hint:"Unten liegt das e, oben das f.", explain:"Linien von unten: e – g – h – d – f."}
+      ],
+      profi:[
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["a3"]}, options:["h","a","g"], a:1, hint:"Zwei Hilfslinien unten. Unter dem c kommt das h.", explain:"c' (1. Hilfslinie) → h (darunter) → a (2. Hilfslinie)."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["c6"]}, options:["c","h","d"], a:0, hint:"Zwei Hilfslinien oben: a, h, …", explain:"a'' (1. Hilfslinie), h'' (darüber), c''' (2. Hilfslinie)."},
+        {type:"choice", q:"Wie heißt diese Note genau (mit Oktavlage)?", staff:{clef:"treble",notes:["c5"]}, options:["c' (eingestrichenes c)","c'' (zweigestrichenes c)","c (kleines c)"], a:1, hint:"Das c mit der Hilfslinie unten ist c'. Dieses liegt eine Oktave höher.", explain:"3. Zwischenraum = c'' (zweigestrichen)."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["f#5"]}, options:["f","fis","fes"], a:1, hint:"Ein Kreuz (♯) hängt „-is“ an.", explain:"f + ♯ = fis."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["eb5"]}, options:["es","eis","e"], a:0, hint:"Ein Be (♭) erniedrigt. Bei e und a heißt es nur „-s“.", explain:"e + ♭ = es (nicht „ees“)."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"treble",notes:["bb4"]}, options:["hes","b","ais"], a:1, hint:"Das erniedrigte h hat einen eigenen Namen.", explain:"h + ♭ = b. Gleiche Taste wie ais."},
+        {type:"gap", q:"Welcher Komponist versteckt sich in den Noten? ___", staff:{clef:"treble",notes:["bb4","a4","c5","b4"]}, a:["bach","BACH"], hint:"b – a – … – … (das letzte ist kein b!)", explain:"b – a – c – h: BACH. Johann Sebastian Bach hat dieses Motiv selbst verwendet."}
+      ]},
+    { id:"bass", icon:"🎹", title:"Bassschlüssel", sub:"linke Hand · tiefe Töne",
+      basis:[
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["f3"]}, options:["f","g","e"], a:0, hint:"Die zwei Punkte des Schlüssels umschließen diese Linie.", explain:"4. Linie von unten = f. Darum heißt der Bassschlüssel auch F-Schlüssel."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["g2"]}, options:["e","a","g"], a:2, hint:"Unterste Linie im Bassschlüssel.", explain:"Unterste Linie im Bassschlüssel = g."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["a3"]}, options:["a","f","h"], a:0, hint:"Oberste Linie.", explain:"Oberste Linie im Bassschlüssel = a."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["c3"]}, options:["d","c","e"], a:1, hint:"2. Zwischenraum von unten.", explain:"Zwischenräume von unten: a – c – e – g. Der 2. ist c."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["c4"]}, options:["h","d","c"], a:2, hint:"Eine Hilfslinie über dem System – dieselbe Taste wie die Note mit Hilfslinie unten im Violinschlüssel.", explain:"Das ist ebenfalls c' – das mittlere C. Es verbindet Bass- und Violinschlüssel."},
+        {type:"truefalse", q:"Der Bassschlüssel heißt auch F-Schlüssel, weil seine zwei Punkte die f-Linie umschließen.", a:true, hint:"Schau auf die Punkte.", explain:"Richtig: Die Punkte liegen über und unter der f-Linie."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["d3"]}, options:["d","h","e"], a:0, hint:"Mittellinie.", explain:"Linien von unten: g – h – d – f – a. Die Mittellinie ist d."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["b2"]}, options:["a","b","h"], a:2, hint:"2. Linie von unten. Deutsche Notennamen!", explain:"2. Linie = h."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["e3"]}, options:["e","g","f"], a:0, hint:"3. Zwischenraum von unten.", explain:"Zwischenräume: a – c – e – g. Der 3. ist e."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["e2"]}, options:["f","e","d"], a:1, hint:"Eine Hilfslinie unter dem System. Unter dem g kommen f, dann …", explain:"g (unterste Linie) → f (darunter) → e (1. Hilfslinie)."},
+        {type:"gap", q:"Welches Wort ergeben die Noten? ___", staff:{clef:"bass",notes:["e3","b2","e3"]}, a:["ehe"], hint:"Drei Noten, die äußeren sind gleich.", explain:"e – h – e: EHE."},
+        {type:"truefalse", q:"Am Klavier spielt man die Noten im Bassschlüssel meistens mit der linken Hand.", a:true, hint:"Tiefe Töne liegen links auf der Tastatur.", explain:"Richtig: unteres System (Bassschlüssel) = linke Hand, oberes System (Violinschlüssel) = rechte Hand."},
+        {type:"sort", q:"Sortiere die Zwischenräume des Bassschlüssels von unten nach oben.", items:["a","c","e","g"], hint:"Merksatz: „Alle Cowboys essen Gras“.", explain:"Zwischenräume von unten: a – c – e – g."}
+      ],
+      profi:[
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["c2"]}, options:["C (großes C)","D (großes D)","H (großes H)"], a:0, hint:"Zwei Hilfslinien unten: e, d, …", explain:"E (1. Hilfslinie) → D → C (2. Hilfslinie): großes C."},
+        {type:"choice", q:"Wie heißt diese Note genau (mit Oktavlage)?", staff:{clef:"bass",notes:["c3"]}, options:["C (großes C)","c (kleines c)","c' (eingestrichenes c)"], a:1, hint:"Eine Oktave unter dem mittleren c'.", explain:"2. Zwischenraum im Bass = kleines c."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["f#2"]}, options:["fes","fis","f"], a:1, hint:"Kreuz → „-is“.", explain:"f + ♯ = Fis (großes Fis)."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["ab3"]}, options:["as","aes","ais"], a:0, hint:"Be bei a → nur „-s“.", explain:"a + ♭ = as."},
+        {type:"choice", q:"Wie heißt diese Note?", staff:{clef:"bass",notes:["bb2"]}, options:["h","b","bes"], a:1, hint:"Das erniedrigte h.", explain:"h + ♭ = b."},
+        {type:"choice", q:"Welche Note liegt im Bassschlüssel auf der 1. Hilfslinie OBEN?", options:["das mittlere c'","das kleine a","das h"], a:0, hint:"Über dem a (oberste Linie) kommt h, dann …", explain:"a (oberste Linie) → h → c' (Hilfslinie). Dieselbe Taste wie c' im Violinschlüssel mit Hilfslinie unten."},
+        {type:"gap", q:"Welches Wort ergeben die Noten? ___", staff:{clef:"bass",notes:["g2","a2","bb2","e3"]}, a:["gabe"], hint:"Achtung: Vor der dritten Note steht ein Be!", explain:"g – a – b – e: GABE. Das h mit ♭ heißt b."}
+      ]},
+    { id:"tasten", icon:"🎹", title:"Tasten & Vorzeichen", sub:"Tastatur · ♯ · ♭ · Tonarten",
+      basis:[
+        {type:"choice", q:"Welche Taste ist markiert?", keys:{mark:"c4"}, options:["c","d","h"], a:0, hint:"Sie liegt direkt links neben der Zweiergruppe der schwarzen Tasten.", explain:"Links neben den zwei schwarzen Tasten liegt immer ein c."},
+        {type:"choice", q:"Welche Taste ist markiert?", keys:{mark:"f4"}, options:["e","f","g"], a:1, hint:"Direkt links neben der Dreiergruppe der schwarzen Tasten.", explain:"Links neben den drei schwarzen Tasten liegt immer ein f."},
+        {type:"choice", q:"Welche Taste ist markiert?", keys:{mark:"e4"}, options:["d","f","e"], a:2, hint:"Rechts neben der Zweiergruppe.", explain:"Rechts neben den zwei schwarzen Tasten liegt e."},
+        {type:"choice", q:"Welche Taste ist markiert?", keys:{mark:"a4"}, options:["a","g","h"], a:0, hint:"Zählt von f aus: f – g – …", explain:"f – g – a: das a liegt zwischen der 2. und 3. schwarzen Taste der Dreiergruppe."},
+        {type:"choice", q:"Wie viele weiße Tasten gehören zu einer Oktave (von c bis h)?", options:["5","7","12"], a:1, hint:"c d e f g a h – zähl die Buchstaben.", explain:"7 weiße Tasten: c d e f g a h. Mit den 5 schwarzen sind es 12 Tasten."},
+        {type:"sort", q:"Bringe die weißen Tasten von links nach rechts in die richtige Reihenfolge.", items:["c","d","e","f","g","a","h"], hint:"Wie das Alphabet ab c – aber mit h statt b.", explain:"c – d – e – f – g – a – h, danach beginnt wieder c."}
+      ],
+      standard:[
+        {type:"choice", q:"Welche Taste ist markiert?", keys:{mark:"c#4"}, options:["cis","des","ces"], a:0, hint:"Schwarze Taste rechts neben dem c. Zwei Namen sind möglich – einer steht hier.", explain:"Die schwarze Taste zwischen c und d heißt cis (oder des)."},
+        {type:"choice", q:"Welche Taste ist markiert?", keys:{mark:"f#4"}, options:["fis","f","g"], a:0, hint:"Rechts neben dem f, eine schwarze Taste.", explain:"fis (auch ges)."},
+        {type:"choice", q:"Welche Taste ist markiert?", keys:{mark:"bb4"}, options:["as","h","b"], a:2, hint:"Die schwarze Taste links neben dem h.", explain:"Das ist b (auch ais)."},
+        {type:"truefalse", q:"Ein Kreuz (♯) erhöht einen Ton um einen Halbton.", a:true, hint:"Kreuz → nach rechts auf der Tastatur.", explain:"Richtig: ♯ = einen Halbton höher, Name + „-is“."},
+        {type:"truefalse", q:"Zwischen e und f liegt eine schwarze Taste.", a:false, hint:"Schau auf die Tastatur.", explain:"Falsch: e–f und h–c sind Halbtonschritte ohne schwarze Taste."},
+        {type:"choice", q:"Wie heißt das e, wenn es um einen Halbton erniedrigt wird?", options:["ees","es","eis"], a:1, hint:"Bei e und a fällt das „e“ der Endung weg.", explain:"e → es, a → as, alle anderen bekommen „-es“ (des, ges …)."},
+        {type:"gap", q:"Das Vorzeichen ♮ heißt ___ und hebt Kreuz oder Be wieder auf.", a:["Auflösungszeichen","auflösungszeichen","Auflöser"], hint:"Es „löst“ das Vorzeichen auf.", explain:"♮ = Auflösungszeichen."}
+      ],
+      profi:[
+        {type:"choice", q:"Die markierte Taste hat zwei Namen. Welche?", keys:{mark:"g#4"}, options:["gis / as","fis / ges","ais / b"], a:0, hint:"Zwischen g und a.", explain:"gis = as: enharmonische Verwechslung (gleiche Taste, zwei Namen)."},
+        {type:"gap", q:"cis und ___ sind dieselbe Taste (enharmonische Verwechslung).", a:["des"], hint:"Die Nachbarnote d, erniedrigt.", explain:"cis = des."},
+        {type:"choice", q:"Welche weiße Taste kann man auch „eis“ nennen?", options:["e","f","fis"], a:1, hint:"e um einen Halbton erhöhen – es gibt keine schwarze Taste dazwischen.", explain:"eis = f (und his = c)."},
+        {type:"choice", q:"Wie viele Halbtonschritte liegen zwischen c und e?", options:["2","3","4"], a:2, hint:"c – cis – d – dis – e: Schritte zählen, nicht Tasten.", explain:"4 Halbtöne = große Terz."},
+        {type:"choice", q:"Welche Dur-Tonart hat genau ein Kreuz (fis)?", options:["D-Dur","G-Dur","F-Dur"], a:1, hint:"Das fis ist der Leitton zur Grundtonart.", explain:"G-Dur: ein ♯ (fis). D-Dur hat zwei (fis, cis)."},
+        {type:"choice", q:"Welche Dur-Tonart hat genau ein Be (b)?", options:["F-Dur","B-Dur","G-Dur"], a:0, hint:"Das b ist die 4. Stufe dieser Tonart.", explain:"F-Dur: ein ♭ (b)."},
+        {type:"sort", q:"In welcher Reihenfolge kommen die Kreuze in der Tonartvorzeichnung?", items:["fis","cis","gis","dis"], hint:"Jeweils eine Quinte höher.", explain:"fis – cis – gis – dis – ais – eis – his („Geh du alter Esel, hol Fisch“ für die Dur-Tonarten)."}
+      ]},
+    { id:"rhythmus", icon:"🥁", title:"Notenwerte & Takt", sub:"ganze · halbe · viertel · achtel",
+      basis:[
+        {type:"gap", q:"Eine ganze Note dauert im 4/4-Takt ___ Schläge.", a:["4","vier"], hint:"Sie füllt den ganzen Takt.", explain:"Ganze Note = 4 Schläge."},
+        {type:"choice", q:"Wie viele Schläge dauert eine halbe Note (4/4-Takt)?", options:["1","2","4"], a:1, hint:"Die Hälfte der ganzen Note.", explain:"Halbe Note = 2 Schläge."},
+        {type:"choice", q:"Wie viele Schläge dauert eine Viertelnote (♩)?", options:["1","2","½"], a:0, hint:"Im 4/4-Takt passen vier davon in einen Takt.", explain:"Viertelnote = 1 Schlag."},
+        {type:"truefalse", q:"Zwei Achtelnoten dauern so lang wie eine Viertelnote.", a:true, hint:"Achtel = halber Schlag.", explain:"½ + ½ = 1 Schlag."},
+        {type:"choice", q:"Was bedeutet die obere Zahl in der Taktangabe 3/4?", options:["3 Schläge pro Takt","3 Takte im Stück","Tempo 3"], a:0, hint:"Unten steht der Notenwert (Viertel).", explain:"3/4: drei Viertelschläge pro Takt (z. B. Walzer)."},
+        {type:"sort", q:"Sortiere von lang nach kurz.", items:["ganze Note","halbe Note","Viertelnote","Achtelnote"], hint:"Jeder nächste Wert ist halb so lang.", explain:"4 → 2 → 1 → ½ Schläge."}
+      ],
+      standard:[
+        {type:"gap", q:"Ein Punkt hinter einer Note verlängert sie um die ___ ihres Wertes.", a:["Hälfte","hälfte","haelfte"], hint:"Halbe + Punkt = 2 + 1.", explain:"Punkt = + die Hälfte des Notenwerts."},
+        {type:"choice", q:"Wie lang ist eine punktierte halbe Note?", options:["2 Schläge","3 Schläge","4 Schläge"], a:1, hint:"2 + die Hälfte von 2.", explain:"2 + 1 = 3 Schläge – füllt genau einen 3/4-Takt."},
+        {type:"gap", q:"Wie viele Achtelnoten passen in einen 4/4-Takt? ___", a:["8","acht"], hint:"Pro Schlag zwei Achtel.", explain:"4 · 2 = 8 Achtel."},
+        {type:"truefalse", q:"Eine ganze Note passt in einen 3/4-Takt.", a:false, hint:"Ganze = 4 Schläge.", explain:"Falsch: 4 Schläge sind zu viel für 3 Schläge pro Takt."},
+        {type:"choice", q:"Wie lang dauert eine Viertelpause?", options:["1 Schlag","2 Schläge","½ Schlag"], a:0, hint:"Pausen haben dieselben Werte wie Noten.", explain:"Viertelpause = 1 Schlag Stille."},
+        {type:"choice", q:"In einem 4/4-Takt stehen eine halbe Note und eine Viertelnote. Was fehlt noch?", options:["eine Viertel","eine Halbe","eine Achtel"], a:0, hint:"2 + 1 = 3. Wie viel fehlt bis 4?", explain:"Es fehlt 1 Schlag = eine Viertelnote (oder -pause)."}
+      ],
+      profi:[
+        {type:"gap", q:"Eine punktierte Viertelnote dauert ___ Schläge.", a:["1,5","1.5","1 1/2","eineinhalb"], hint:"1 + die Hälfte von 1.", explain:"1 + ½ = 1,5 Schläge."},
+        {type:"choice", q:"3/4-Takt: eine punktierte Viertel und eine Achtel stehen schon im Takt. Was fehlt?", options:["eine Viertel","eine Halbe","eine Achtel"], a:0, hint:"1,5 + 0,5 = ?", explain:"1,5 + 0,5 = 2; es fehlt 1 Schlag = eine Viertel."},
+        {type:"gap", q:"Wie viele Sechzehntelnoten dauern so lang wie eine Viertelnote? ___", a:["4","vier"], hint:"Viertel → 2 Achtel → …", explain:"1 Viertel = 2 Achtel = 4 Sechzehntel."},
+        {type:"truefalse", q:"Eine Triole bedeutet: drei Noten in der Zeit, in der sonst zwei gleiche Notenwerte stehen.", a:true, hint:"Über den Noten steht eine 3.", explain:"Richtig, z. B. drei Achtel-Triolen in der Zeit einer Viertel."},
+        {type:"choice", q:"Wie viele Achtel enthält ein 6/8-Takt?", options:["3","6","8"], a:1, hint:"Lies die Taktangabe wie einen Bruch.", explain:"6/8: sechs Achtel pro Takt, meist in zwei Gruppen zu je drei."},
+        {type:"choice", q:"Was bedeutet das Zeichen „f“ unter den Noten?", options:["forte – laut","fine – Ende","fermata – Halten"], a:0, hint:"Gegenteil von p (piano).", explain:"f = forte (laut), p = piano (leise). Daher kommt auch der Name „Pianoforte“."},
+        {type:"sort", q:"Sortiere von lang nach kurz.", items:["punktierte Halbe","Halbe","punktierte Viertel","Viertel","Achtel"], hint:"In Schlägen rechnen.", explain:"3 → 2 → 1,5 → 1 → ½ Schläge."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Violinschlüssel (G-Schlüssel) · rechte Hand", rows:[["Linien von unten","e' · g' · h' · d'' · f''"],["Zwischenräume von unten","f' · a' · c'' · e''  → „FACE“"],["Hilfslinien","unten: c' (1. Hilfslinie), a (2.) · oben: a'' (1.), c''' (2.)"]]},
+    {title:"Bassschlüssel (F-Schlüssel) · linke Hand", rows:[["Linien von unten","G · H · d · f · a"],["Zwischenräume von unten","A · c · e · g  → „Alle Cowboys essen Gras“"],["Hilfslinien","oben: c' (1. Hilfslinie) · unten: E (1.), C (2.)"]]},
+    {title:"Orientierung auf der Tastatur", rows:[["c","links neben der Zweiergruppe schwarzer Tasten"],["f","links neben der Dreiergruppe schwarzer Tasten"],["Mittleres c'","etwa in der Mitte der Tastatur, vor dem Schloss/Notenhalter"],["Halbtöne ohne schwarze Taste","e–f und h–c"]]},
+    {title:"Vorzeichen & Notennamen", rows:[["♯ Kreuz","+ Halbton → „-is“: cis, dis, fis, gis, ais"],["♭ Be","− Halbton → „-es“: des, ges, ces; aber es, as und b"],["♮ Auflösungszeichen","hebt ♯ oder ♭ auf"],["Deutsche Besonderheit","h = englisch B · b = englisch B♭"],["Enharmonik","gleiche Taste, zwei Namen: cis = des, fis = ges, ais = b"]]},
+    {title:"Oktavlagen", rows:[["Großes C","C (Bassschlüssel, 2. Hilfslinie unten)"],["Kleines c","c (Bass, 2. Zwischenraum)"],["Eingestrichenes c","c' = mittleres C"],["Zweigestrichenes c","c'' (Violin, 3. Zwischenraum)"]]},
+    {title:"Notenwerte (4/4-Takt)", rows:[["Ganze","4 Schläge"],["Halbe","2 Schläge"],["Viertel ♩","1 Schlag"],["Achtel ♪","½ Schlag"],["Sechzehntel","¼ Schlag"],["Punkt","+ die Hälfte: punktierte Halbe = 3, punktierte Viertel = 1,5"]]},
+    {title:"Tonarten (Anfang)", rows:[["C-Dur","keine Vorzeichen"],["G-Dur · D-Dur","1 ♯ (fis) · 2 ♯ (fis, cis)"],["F-Dur · B-Dur","1 ♭ (b) · 2 ♭ (b, es)"],["Reihenfolge der Kreuze","fis – cis – gis – dis – ais – eis – his"],["Reihenfolge der Be","b – es – as – des – ges – ces – fes"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Zähl die Linien noch einmal von unten.","Kein Problem – auch Profis verlesen sich.","Nicht ganz. Welcher Schlüssel steht vorn?","Noch nicht – denk an h und b!"],
+  rightMsgs: ["Richtig! 🎉","Wie gedruckt! 🎼","Genau so! ✅","Super gelesen! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Neuling","Notenleser:in","Tastenfinder:in","Etüden-Profi","Pianist:in","Virtuos:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+/* ===== Zusatz Notenbilder (Notenzeile + Klaviertastatur) =====
+   In einer Aufgabe optional:
+     staff:{clef:"treble"|"bass", notes:["e4","f#4","bb4"]}   (englische Buchstaben: b = H, "bb4" = B; # = Kreuz, b = Be)
+     keys:{mark:"c4"}                                          (markierte Taste, Bereich c4 bis e5)
+   ============================================================= */
+const NOTE_RE=/^([a-g])(#|b)?(\d)$/;
+const LETTERS="cdefgab";
+function noteParse(s){const m=NOTE_RE.exec(s);if(!m)return null;return{step:LETTERS.indexOf(m[1])+7*(+m[3]),acc:m[2]||"",letter:m[1],oct:+m[3]}}
+const TREBLE_PATH="M24 100 C26 107 22 112 16 110 C11 108 12 101 17 101 M24 100 L21 30 C20 20 30 14 31 24 C32 36 12 46 11 64 C10 80 34 84 36 72 C38 61 24 57 20 66 C18 72 24 77 28 74";
+function clefSVG(clef){
+  if(clef==="bass")return `<circle cx="15" cy="52" r="4.6" fill="currentColor"/><path d="M14 51 C12 41 26 36 33 43 C41 52 33 70 13 84" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="41" cy="47" r="2.3" fill="currentColor"/><circle cx="41" cy="57" r="2.3" fill="currentColor"/>`;
+  return `<path d="${TREBLE_PATH}" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="106" r="3.6" fill="currentColor"/>`;
+}
+function staffSVG(st){
+  const ref=st.clef==="bass"?noteParse("g2").step:noteParse("e4").step;  // unterste Linie
+  const notes=st.notes.map(noteParse);const W=78+notes.length*58;let g="";
+  for(let i=0;i<5;i++)g+=`<line x1="4" x2="${W-6}" y1="${40+i*12}" y2="${40+i*12}" stroke="currentColor" stroke-width="1.3"/>`;
+  g+=clefSVG(st.clef);
+  notes.forEach((n,k)=>{const p=n.step-ref,x=86+k*58,y=88-p*6;
+    for(let l=-2;l>=p;l-=2)g+=`<line x1="${x-14}" x2="${x+14}" y1="${88-l*6}" y2="${88-l*6}" stroke="currentColor" stroke-width="1.3"/>`;
+    for(let l=10;l<=p;l+=2)g+=`<line x1="${x-14}" x2="${x+14}" y1="${88-l*6}" y2="${88-l*6}" stroke="currentColor" stroke-width="1.3"/>`;
+    if(n.acc)g+=`<text x="${x-17}" y="${y+(n.acc==="b"?5:7)}" font-size="${n.acc==="b"?32:24}" text-anchor="end" fill="currentColor" font-family="DejaVu Sans,Segoe UI Symbol,Arial,sans-serif">${n.acc==="#"?"♯":"♭"}</text>`;
+    g+=`<ellipse cx="${x}" cy="${y}" rx="7.6" ry="5.6" transform="rotate(-20 ${x} ${y})" fill="currentColor"/>`;
+    g+=p<4?`<line x1="${x+7}" x2="${x+7}" y1="${y-1}" y2="${y-40}" stroke="currentColor" stroke-width="1.6"/>`:`<line x1="${x-7}" x2="${x-7}" y1="${y+1}" y2="${y+40}" stroke="currentColor" stroke-width="1.6"/>`;
+  });
+  return `<svg class="staff" viewBox="0 0 ${W} 150" width="${Math.round(W*1.6)}" role="img" aria-label="Notenzeile im ${st.clef==="bass"?"Bass":"Violin"}schlüssel">${g}</svg>`;
+}
+function keysSVG(kb){
+  const whites=["c4","d4","e4","f4","g4","a4","b4","c5","d5","e5"],KW=30,H=120;const m=noteParse(kb.mark);
+  const pc=(n)=>({c:0,d:2,e:4,f:5,g:7,a:9,b:11})[n.letter]+(n.acc==="#"?1:n.acc==="b"?-1:0)+12*n.oct;
+  const target=pc(m);let w="",b="",dot="";
+  whites.forEach((s,i)=>{const n=noteParse(s);w+=`<rect x="${i*KW}" y="0" width="${KW}" height="${H}" rx="3" fill="#fff" stroke="#333" stroke-width="1.2"/>`;
+    if(pc(n)===target)dot=`<circle cx="${i*KW+KW/2}" cy="${H-18}" r="8" fill="var(--acc)"/>`;
+    if("cdfga".includes(n.letter)&&i<whites.length-1){const x=i*KW+KW*0.68;b+=`<rect x="${x}" y="0" width="${KW*0.64}" height="${H*0.62}" rx="2" fill="#1b1b1f"/>`;
+      if(pc(n)+1===target)dot=`<circle cx="${x+KW*0.32}" cy="${H*0.62-12}" r="7" fill="var(--acc)" stroke="#fff" stroke-width="2"/>`}});
+  return `<svg class="keys" viewBox="-2 -2 ${whites.length*KW+4} ${H+4}" width="${(whites.length*KW+4)*1.3}" role="img" aria-label="Klaviertastatur mit markierter Taste">${w}${b}${dot}</svg>`;
+}
+function vis(q){return q.staff?`<div class="vis">${staffSVG(q.staff)}</div>`:q.keys?`<div class="vis">${keysSVG(q.keys)}</div>`:""}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#0f4c81","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${vis(q)}${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
