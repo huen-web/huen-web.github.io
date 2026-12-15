@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="de">
+<head><script src="/lib/lw-gate.js?v=2" data-mode="hash"></script><script src="/warp-in.js?v=5"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Arbeitsblatt Wärmeschutz (Ingenieurwissenschaften, Herr H)
+  Seite 1–2: Arbeitsblatt für Lernende. Seite 3: Lösungsblatt – nur sichtbar mit #lehrer (Lehrkraft-Schutz, Passwort wie in der Lerngalaxie).
+  Drucken bzw. „Als PDF speichern“ über den Knopf oben. Stil: TSST-Klassik.
+-->
+<title>Arbeitsblatt Wärmeschutz · U-Wert einer Außenwand</title>
+<style>
+:root{--navy:#1F4E79;--blue:#2E75B6;--sky:#EEF3F9;--org:#C55A11;--ink:#1d2433;--mut:#6b7280;--line:#c9d5e6}
+*{box-sizing:border-box}
+html{background:#e9eef5}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);font-size:10pt;line-height:1.34}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#ffffffee;border-bottom:1px solid #d7deea;font-size:15px}
+.bar a,.bar button{font:inherit;font-weight:700;text-decoration:none;color:var(--ink);background:#fff;border:1px solid #cfd8e6;border-radius:999px;padding:7px 14px;cursor:pointer}
+.bar button.main{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar .hint{color:var(--mut);font-size:13px}
+.page{width:210mm;height:297mm;margin:12px auto 18px;background:#fff;box-shadow:0 10px 30px -12px #1d2a4455;padding:11mm 15mm 10mm;position:relative;overflow:hidden}
+.logo{display:block;margin:0 auto 1.5mm;width:36mm}
+.kopf{display:flex;justify-content:space-between;color:#7a7f88;font-size:8.5pt;border-bottom:1.2px solid var(--blue);padding-bottom:1.2mm;margin-bottom:4mm}
+h1{color:var(--navy);font-size:17pt;margin:0;line-height:1.15}
+.sub{color:#7a7f88;font-style:italic;margin:.5mm 0 2.5mm}
+.nkd{display:flex;gap:6mm;margin-bottom:3mm;font-size:10pt}
+.nkd span{flex:1;border-bottom:1px solid #888;padding-bottom:2.5mm}
+.nkd span:first-child{flex:2}
+.task{margin:0 0 2.8mm}
+.th{display:flex;align-items:center;gap:2.5mm;color:var(--navy);font-weight:700;font-size:11.5pt;margin-bottom:1.5mm}
+.th i{font-style:normal;background:var(--navy);color:#fff;width:6.5mm;height:6.5mm;display:grid;place-items:center;border-radius:1.5px;font-size:10.5pt}
+.th small{margin-left:auto;color:var(--mut);font-weight:400;font-size:8.5pt}
+.auf{background:var(--sky);border-left:3px solid var(--blue);padding:1.4mm 3mm;font-weight:700;margin-bottom:1.6mm}
+.box{border:1px solid var(--line);border-radius:2px;padding:2mm 3mm;margin:0 0 2.8mm;background:#fbfcfe}
+.box h3{margin:0 0 1.2mm;color:var(--navy);font-size:10.5pt}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+table{border-collapse:collapse;width:100%;font-size:9.3pt}
+th,td{border:1px solid #b9c6d8;padding:.7mm 2mm;text-align:left;vertical-align:middle}
+th{background:var(--sky);color:var(--navy)}
+td.e{height:6.3mm}.tt td.e{height:5.2mm}
+td.n,th.n{text-align:right}
+.lines div{border-bottom:1px solid #aab3c2;height:6.2mm}
+.f{font-family:Cambria,"Times New Roman",serif;font-size:11pt}
+.org{color:var(--org);font-weight:700}
+.match td{height:6.3mm}
+.star{border:1.5px dashed var(--org);border-radius:3px;padding:2mm 3mm;margin-top:1mm}
+.star b{color:var(--org)}
+.wall{display:flex;gap:4mm;align-items:center}
+.fuss{position:absolute;left:15mm;right:15mm;bottom:6mm;display:flex;justify-content:space-between;color:#8a8f98;font-size:8pt;border-top:1px solid #dfe5ee;padding-top:1.2mm}
+.loes{font-size:9.2pt;line-height:1.3}.loes table{font-size:8.8pt}.loes .sol{color:#0b5f2e}
+.loes .auf{background:#eaf6ee;border-left-color:#1d9a6c}
+.lbadge{display:inline-block;background:var(--org);color:#fff;font-weight:700;font-size:8.5pt;padding:.6mm 2.5mm;border-radius:2px;margin-left:2mm;vertical-align:middle}
+#loesung{display:none}
+html.lehrer #loesung{display:block}
+@media print{
+  html{background:#fff}
+  .bar{display:none}
+  .page{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+  .page:last-of-type{page-break-after:auto}
+  @page{size:A4;margin:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:820px){.page{transform-origin:top left;}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="/#meine" title="Zurück zur Lernwelt">← Lernwelt</a>
+  <button class="main" type="button" onclick="window.print()">🖨️ Drucken / als PDF speichern</button>
+  <span class="hint" id="hint">Tipp: Im Druckfenster „Als PDF speichern“ wählen · Ränder: keine</span>
+</div>
+
+<!-- ================= SEITE 1 ================= -->
+<section class="page">
+  <img class="logo" src="/arbeitsblatt-werkstatt/tsst-logo.png" alt="Technische Schulen des Kreises Steinfurt">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Bauphysik · Wärmeschutz</span><span>Herr H</span></div>
+  <h1>Wärmeschutz: Was verliert eine Außenwand?</h1>
+  <div class="sub">U-Wert berechnen, Dämmung bemessen, Temperaturverlauf darstellen</div>
+  <div class="nkd"><span>Name:</span><span>Klasse:</span><span>Datum:</span></div>
+
+  <div class="box">
+    <h3>📌 Ausgangslage</h3>
+    Ein Mehrfamilienhaus von 1972 soll saniert werden. Außenwand von innen nach außen: <b>1,5 cm Kalkgipsputz</b>, <b>24 cm Kalksandstein</b>, <b>2 cm Kalkzement-Außenputz</b>.
+    Wie schlecht dämmt die Wand heute – und wie dick muss ein Wärmedämm-Verbundsystem (WDVS) werden?
+  </div>
+
+  <div class="cols">
+    <div class="box" style="margin:0">
+      <h3>📐 Formeln</h3>
+      <div class="f">R = d / λ &nbsp;&nbsp;in m²·K/W</div>
+      <div class="f">R<sub>T</sub> = R<sub>si</sub> + ΣR + R<sub>se</sub></div>
+      <div class="f">U = 1 / R<sub>T</sub> &nbsp;&nbsp;in W/(m²·K)</div>
+      <div class="f">q = U · (θ<sub>i</sub> − θ<sub>e</sub>) &nbsp;&nbsp;in W/m²</div>
+      <div class="f">Φ = q · A &nbsp;&nbsp;in W</div>
+      <div class="f">θ<sub>si</sub> = θ<sub>i</sub> − q · R<sub>si</sub></div>
+      <div style="font-size:8.8pt;color:var(--mut);margin-top:1mm">Außenwand, Wärmestrom horizontal: R<sub>si</sub> = 0,13 m²·K/W · R<sub>se</sub> = 0,04 m²·K/W</div>
+    </div>
+    <div class="box" style="margin:0">
+      <h3>🧱 Baustoffwerte (Bemessungswerte)</h3>
+      <table>
+        <tr><th>Baustoff</th><th class="n">λ in W/(m·K)</th></tr>
+        <tr><td>Kalkgipsputz</td><td class="n">0,70</td></tr>
+        <tr><td>Kalksandstein (Rohdichte 1800)</td><td class="n">0,99</td></tr>
+        <tr><td>Kalkzementputz</td><td class="n">1,00</td></tr>
+        <tr><td>EPS-Dämmplatte WLS 035</td><td class="n">0,035</td></tr>
+      </table>
+    </div>
+  </div>
+  <div style="height:2.8mm"></div>
+
+  <div class="task">
+    <div class="th"><i>1</i>Fachbegriffe sicher zuordnen<small>ca. 5 min</small></div>
+    <div class="auf">Ordne jeder Größe Formelzeichen und Einheit zu und erkläre ihre Bedeutung in einem kurzen Satz.</div>
+    <table class="match">
+      <tr><th style="width:30%">Größe</th><th style="width:12%">Zeichen</th><th style="width:17%">Einheit</th><th>Bedeutung</th></tr>
+      <tr><td>Wärmeleitfähigkeit</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Wärmedurchlasswiderstand</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Wärmedurchgangskoeffizient</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Wärmeübergangswiderst. innen</td><td class="e"></td><td></td><td></td></tr>
+    </table>
+    <div style="font-size:9pt;color:var(--mut);margin-top:1mm">Zur Auswahl: λ · R · U · R<sub>si</sub> &nbsp;|&nbsp; W/(m²·K) · m²·K/W · W/(m·K) · m²·K/W</div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>2</i>U-Wert der Bestandswand berechnen<small>ca. 10 min</small></div>
+    <div class="auf">Berechne R jeder Schicht, R<sub>T</sub> und den U-Wert der Bestandswand (R auf drei, U auf zwei Nachkommastellen).</div>
+    <table>
+      <tr><th>Schicht (von innen)</th><th class="n">d in m</th><th class="n">λ in W/(m·K)</th><th class="n" style="width:26%">R in m²·K/W</th></tr>
+      <tr><td>Wärmeübergang innen R<sub>si</sub></td><td class="n">–</td><td class="n">–</td><td class="n">0,130</td></tr>
+      <tr><td>Kalkgipsputz</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Kalksandstein</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Kalkzementputz</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Wärmeübergang außen R<sub>se</sub></td><td class="n">–</td><td class="n">–</td><td class="n">0,040</td></tr>
+      <tr><td colspan="3"><b>Wärmedurchgangswiderstand R<sub>T</sub></b></td><td class="e"></td></tr>
+      <tr><td colspan="3"><b>U-Wert</b> in W/(m²·K)</td><td class="e"></td></tr>
+    </table>
+  </div>
+  <div class="fuss"><span>Arbeitsblatt Wärmeschutz · Ingenieurwissenschaften</span><span>Seite 1 von 2</span></div>
+</section>
+
+<!-- ================= SEITE 2 ================= -->
+<section class="page">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Bauphysik · Wärmeschutz</span><span>Herr H</span></div>
+
+  <div class="task">
+    <div class="th"><i>3</i>Anforderungen prüfen<small>ca. 5 min</small></div>
+    <div class="auf">Wird ein WDVS außen aufgebracht, gilt nach dem Gebäudemodernisierungsgesetz (GModG, früher GEG), Anlage 7, für Außenwände von Wohngebäuden der Höchstwert <span class="org">U ≤ 0,24 W/(m²·K)</span>. Beurteile, ob die Bestandswand diesen Wert einhält, und gib an, um welchen Faktor ihr U-Wert zu hoch ist.</div>
+    <div class="lines"><div></div><div></div></div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>4</i>Dämmstoffdicke bemessen<small>ca. 10 min</small></div>
+    <div class="auf">Berechne, welche Dicke eine EPS-Dämmung (WLS 035) mindestens haben muss, damit U ≤ 0,24 W/(m²·K) erreicht wird. Wähle dann die nächste handelsübliche Plattendicke (10 · 12 · 14 · 16 · 18 cm) und berechne den neuen U-Wert. Der dünne Oberputz des WDVS wird vernachlässigt.</div>
+    <div class="lines"><div></div><div></div><div></div><div></div></div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>5</i>Wärmeverlust vorher – nachher<small>ca. 8 min</small></div>
+    <div class="auf">Die Außenwandfläche beträgt A = 120 m². Berechne für θ<sub>i</sub> = 20 °C und θ<sub>e</sub> = −5 °C die Wärmestromdichte q und den Wärmestrom Φ – einmal für die Bestandswand, einmal für die sanierte Wand. Gib die Einsparung in Prozent an.</div>
+    <table>
+      <tr><th></th><th class="n">U in W/(m²·K)</th><th class="n">q in W/m²</th><th class="n">Φ in W</th><th class="n">θ<sub>si</sub> in °C</th></tr>
+      <tr><td><b>Bestand</b></td><td class="e"></td><td></td><td></td><td></td></tr>
+      <tr><td><b>saniert</b></td><td class="e"></td><td></td><td></td><td></td></tr>
+    </table>
+    <div style="margin-top:1.5mm">Einsparung: ____________ %</div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>6</i>Temperaturverlauf darstellen und deuten<small>ca. 12 min</small></div>
+    <div class="auf">Berechne für die <u>sanierte</u> Wand die Temperaturen an den Schichtgrenzen (Δθ = q · R) und zeichne den Verlauf ins Diagramm. Erkläre, warum eine hohe Oberflächentemperatur θ<sub>si</sub> für Behaglichkeit und Schimmelschutz wichtig ist.</div>
+    <div class="wall">
+      <svg viewBox="0 0 380 190" width="86mm" style="flex:none" font-family="Trebuchet MS,Arial" font-size="9">
+        <!-- Schichten maßstäblich: 1 cm = 6 px; Bereich x 40..? -->
+        <g>
+          <rect x="70" y="10" width="9" height="160" fill="#f3e9d6" stroke="#888"/>
+          <rect x="79" y="10" width="144" height="160" fill="#e3e3e3" stroke="#888"/>
+          <rect x="223" y="10" width="12" height="160" fill="#efe6d8" stroke="#888"/>
+          <rect x="235" y="10" width="84" height="160" fill="#fff4c9" stroke="#888"/>
+        </g>
+        <g stroke="#c9d5e6" stroke-width=".7">
+          <line x1="30" y1="10" x2="350" y2="10"/><line x1="30" y1="36.7" x2="350" y2="36.7"/><line x1="30" y1="63.3" x2="350" y2="63.3"/>
+          <line x1="30" y1="90" x2="350" y2="90"/><line x1="30" y1="116.7" x2="350" y2="116.7"/><line x1="30" y1="143.3" x2="350" y2="143.3"/><line x1="30" y1="170" x2="350" y2="170"/>
+        </g>
+        <g fill="#555" text-anchor="end">
+          <text x="27" y="13">25</text><text x="27" y="40">20</text><text x="27" y="66">15</text><text x="27" y="93">10</text>
+          <text x="27" y="120">5</text><text x="27" y="146">0</text><text x="27" y="173">−5</text>
+        </g>
+        <text x="34" y="7" fill="#555" font-size="8">θ in °C</text>
+        <g fill="#333" text-anchor="middle" font-size="8">
+          <text x="151" y="182">Kalksandstein 24 cm</text><text x="277" y="182">EPS 14 cm</text>
+          <text x="48" y="100">innen</text><text x="337" y="100">außen</text>
+        </g>
+        <text x="74.5" y="7" font-size="7" text-anchor="middle" fill="#666">Putz</text>
+        <text x="229" y="7" font-size="7" text-anchor="middle" fill="#666">Putz</text>
+      </svg>
+      <table class="tt" style="font-size:8.8pt">
+        <tr><th>Stelle</th><th class="n">θ in °C</th></tr>
+        <tr><td>Raumluft θ<sub>i</sub></td><td class="n">20,0</td></tr>
+        <tr><td>Oberfläche innen θ<sub>si</sub></td><td class="e"></td></tr>
+        <tr><td>Putz | KS</td><td class="e"></td></tr>
+        <tr><td>KS | Altputz</td><td class="e"></td></tr>
+        <tr><td>Altputz | EPS</td><td class="e"></td></tr>
+        <tr><td>Oberfläche außen θ<sub>se</sub></td><td class="e"></td></tr>
+        <tr><td>Außenluft θ<sub>e</sub></td><td class="n">−5,0</td></tr>
+      </table>
+    </div>
+    <div class="lines"><div></div><div></div></div>
+  </div>
+
+  <div class="star"><b>⭐ Zusatzaufgabe:</b> Mit 14 cm Innendämmung wäre der U-Wert gleich. Begründe mithilfe des Temperaturverlaufs, warum trotzdem außen gedämmt wird (Mauerwerkstemperatur, Tauwasser, Wärmebrücken).</div>
+
+  <div class="fuss"><span>Quelle Anforderungswert: GModG/GEG Anlage 7 (gesetze-im-internet.de) · λ-Werte nach DIN 4108-4 bzw. Herstellerangabe</span><span>Seite 2 von 2</span></div>
+</section>
+
+<!-- ================= LÖSUNG (nur #lehrer) ================= -->
+<section class="page loes" id="loesung">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Bauphysik · Wärmeschutz</span><span>Herr H</span></div>
+  <h1 style="font-size:16pt">Lösungsblatt <span class="lbadge">nur Lehrkraft</span></h1>
+  <div class="sub">Arbeitsblatt Wärmeschutz – U-Wert einer Außenwand</div>
+
+  <div class="task"><div class="th"><i>1</i>Fachbegriffe</div>
+    <table class="sol">
+      <tr><th>Größe</th><th>Zeichen</th><th>Einheit</th><th>Bedeutung</th></tr>
+      <tr><td>Wärmeleitfähigkeit</td><td>λ</td><td>W/(m·K)</td><td>Stoffwert: Wärmestrom durch 1 m² eines 1 m dicken Stoffs je 1 K. Klein = gut dämmend.</td></tr>
+      <tr><td>Wärmedurchlasswiderstand</td><td>R</td><td>m²·K/W</td><td>Dämmwirkung einer Schicht (Dicke / λ).</td></tr>
+      <tr><td>Wärmedurchgangskoeffizient</td><td>U</td><td>W/(m²·K)</td><td>Wärmestrom durch 1 m² Bauteil je 1 K Differenz Luft–Luft. Klein = gut.</td></tr>
+      <tr><td>Wärmeübergangswiderstand innen</td><td>R<sub>si</sub></td><td>m²·K/W</td><td>Widerstand der Luftschicht an der Innenoberfläche.</td></tr>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div class="task"><div class="th"><i>2</i>U-Wert Bestand</div>
+      <table class="sol">
+        <tr><th>Schicht</th><th class="n">d</th><th class="n">λ</th><th class="n">R</th></tr>
+        <tr><td>R<sub>si</sub></td><td class="n">–</td><td class="n">–</td><td class="n">0,130</td></tr>
+        <tr><td>Kalkgipsputz</td><td class="n">0,015</td><td class="n">0,70</td><td class="n">0,021</td></tr>
+        <tr><td>Kalksandstein</td><td class="n">0,24</td><td class="n">0,99</td><td class="n">0,242</td></tr>
+        <tr><td>Kalkzementputz</td><td class="n">0,02</td><td class="n">1,00</td><td class="n">0,020</td></tr>
+        <tr><td>R<sub>se</sub></td><td class="n">–</td><td class="n">–</td><td class="n">0,040</td></tr>
+        <tr><td colspan="3"><b>R<sub>T</sub></b></td><td class="n"><b>0,454</b></td></tr>
+        <tr><td colspan="3"><b>U = 1/R<sub>T</sub></b></td><td class="n"><b>2,20</b></td></tr>
+      </table>
+    </div>
+    <div class="task sol"><div class="th"><i>3</i>Anforderungen</div>
+      U<sub>Bestand</sub> = 2,20 W/(m²·K) &gt; 0,24 W/(m²·K) → <b>nicht eingehalten</b>.<br>
+      Faktor: 2,20 / 0,24 ≈ <b>9,2</b> – die Wand lässt rund neunmal so viel Wärme durch wie erlaubt.
+      <div class="th" style="margin-top:3mm"><i>4</i>Dämmstoffdicke</div>
+      erforderlich R<sub>T</sub> = 1 / 0,24 = 4,167 m²·K/W<br>
+      fehlend: 4,167 − 0,454 = 3,713 m²·K/W<br>
+      d = R · λ = 3,713 · 0,035 = 0,130 m = <b>13,0 cm</b><br>
+      gewählt: <b>14 cm</b> → R<sub>EPS</sub> = 0,14 / 0,035 = 4,000<br>
+      R<sub>T</sub> = 0,454 + 4,000 = 4,454 → <b>U = 0,22 W/(m²·K)</b> ✓
+    </div>
+  </div>
+
+  <div class="task"><div class="th"><i>5</i>Wärmeverlust (Δθ = 25 K)</div>
+    <table class="sol">
+      <tr><th></th><th class="n">U</th><th class="n">q = U · 25 K</th><th class="n">Φ = q · 120 m²</th><th class="n">θ<sub>si</sub> = 20 − q · 0,13</th></tr>
+      <tr><td><b>Bestand</b></td><td class="n">2,20</td><td class="n">55,1 W/m²</td><td class="n">≈ 6 610 W</td><td class="n">12,8 °C</td></tr>
+      <tr><td><b>saniert</b></td><td class="n">0,22</td><td class="n">5,6 W/m²</td><td class="n">≈ 674 W</td><td class="n">19,3 °C</td></tr>
+    </table>
+    <div class="sol" style="margin-top:1mm">Einsparung: (6 610 − 674) / 6 610 ≈ <b>90 %</b> des Wärmeverlusts über die Außenwand.</div>
+  </div>
+
+  <div class="task"><div class="th"><i>6</i>Temperaturverlauf sanierte Wand (q = 5,61 W/m²)</div>
+    <div class="wall">
+      <svg viewBox="0 0 380 190" width="84mm" style="flex:none" font-family="Trebuchet MS,Arial" font-size="9">
+        <rect x="70" y="10" width="9" height="160" fill="#f3e9d6" stroke="#888"/>
+        <rect x="79" y="10" width="144" height="160" fill="#e3e3e3" stroke="#888"/>
+        <rect x="223" y="10" width="12" height="160" fill="#efe6d8" stroke="#888"/>
+        <rect x="235" y="10" width="84" height="160" fill="#fff4c9" stroke="#888"/>
+        <g stroke="#c9d5e6" stroke-width=".7">
+          <line x1="30" y1="36.7" x2="350" y2="36.7"/><line x1="30" y1="90" x2="350" y2="90"/><line x1="30" y1="143.3" x2="350" y2="143.3"/><line x1="30" y1="170" x2="350" y2="170"/>
+        </g>
+        <g fill="#555" text-anchor="end"><text x="27" y="40">20</text><text x="27" y="93">10</text><text x="27" y="146">0</text><text x="27" y="173">−5</text></g>
+        <!-- y = 143.33 - θ*5.333 -->
+        <polyline fill="none" stroke="#0b5f2e" stroke-width="2" points="32,36.7 58,36.7 70,40.6 79,41.2 223,48.5 235,49.1 319,168.8 332,170 350,170"/>
+        <g fill="#0b5f2e" font-size="8"><text x="72" y="32">19,3</text><text x="200" y="44">17,8</text><text x="238" y="44">17,7</text><text x="292" y="162">−4,8</text></g>
+      </svg>
+      <div class="sol" style="font-size:9.5pt">
+        θ<sub>si</sub> = 20 − 5,61·0,13 = <b>19,3 °C</b><br>
+        Putz|KS: 19,3 − 5,61·0,021 = <b>19,2 °C</b><br>
+        KS|Altputz: 19,2 − 5,61·0,242 = <b>17,8 °C</b><br>
+        Altputz|EPS: 17,8 − 5,61·0,020 = <b>17,7 °C</b><br>
+        θ<sub>se</sub>: 17,7 − 5,61·4,0 = <b>−4,8 °C</b><br>
+        θ<sub>e</sub> = −5,0 °C (Δ 0,2 K über R<sub>se</sub>)
+      </div>
+    </div>
+    <div class="sol" style="margin-top:1.5mm">Fast der gesamte Temperaturabfall liegt in der Dämmung, das Mauerwerk bleibt warm. Hohe θ<sub>si</sub>: geringe Strahlungsasymmetrie → behaglicher, Raumtemperatur kann niedriger sein. Bestand θ<sub>si</sub> = 12,8 °C liegt nur knapp über der Schimmelgrenze von 12,6 °C (f<sub>Rsi</sub> = 0,70 nach DIN 4108-2) – mit 19,3 °C ist Tauwasser/Schimmel an der Wandfläche praktisch ausgeschlossen.</div>
+  </div>
+
+  <div class="star sol"><b>⭐ Zusatz:</b> Bei Innendämmung liegt das Mauerwerk auf der kalten Seite (fast Außentemperatur). Raumluftfeuchte kann durch die Dämmung diffundieren und an der Grenze Dämmung|Mauerwerk tauen → Dampfbremse und Glaser-Nachweis nötig. Einbindende Decken und Innenwände bleiben als Wärmebrücken ungedämmt. Außendämmung: Mauerwerk warm und trocken, Wärmebrücken überdeckt, Speichermasse innen nutzbar.</div>
+
+  <div class="fuss"><span>Lösungsblatt · nur für die Lehrkraft</span><span>Lösung</span></div>
+</section>
+
+<script>
+(function(){
+  function check(){
+    var on = /^#lehrer/i.test(location.hash) && (!window.LWGate || window.LWGate.unlocked());
+    document.documentElement.classList.toggle("lehrer", on);
+    var h = document.getElementById("hint");
+    if (h) h.textContent = on ? "Lehrkraft-Ansicht: Lösungsblatt wird als Seite 3 mitgedruckt" : "Tipp: Im Druckfenster „Als PDF speichern“ wählen · Ränder: keine";
+  }
+  window.addEventListener("hashchange", check);
+  window.addEventListener("load", check);
+  setTimeout(check, 400); setTimeout(check, 1500);
+})();
+</script>
+</body>
+</html>
