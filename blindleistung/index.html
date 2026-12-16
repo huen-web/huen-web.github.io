@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="de">
+<head>
+<script src="/warp-in.js?v=5"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Blindleistungskompensation · Übungsseite</title>
+<style>
+:root{
+  --bg:#f1f5fb;--card:#fff;--soft:#f7f9fd;--ink:#16161d;--mut:#64636c;--line:#dde4ef;--line2:#c8d3e3;
+  --acc:#1d4ed8;--acc2:#1e3a8a;--accSoft:#e6edff;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f1f5fbe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:130px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+.cheat td:first-child{width:46%}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "blindleistung-ing-v1",
+  subject: "Elektrotechnik · Ingenieurwissenschaften",
+  title: "Blindleistungskompensation",
+  intro: "Vom Leistungsdreieck über das Leistungsschild bis zur Kondensatorbatterie: Trainiere die Blindleistungskompensation am Drehstromasynchronmotor – mit Tipps, Erklärungen und Abzeichen. Netz: 400 V, 50 Hz, wenn nichts anderes angegeben ist. Dezimalzahlen mit Komma oder Punkt eingeben. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Herr H",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Begriffe und einfache Formeln",        xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Typische Rechnungen am Motor",          xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Mehrstufig, praxisnah, knifflig",       xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"leistungen", icon:"📐", title:"P, Q, S & cos φ", sub:"Leistungsdreieck · Leistungsfaktor",
+      basis:[
+        {type:"choice", q:"Welche Einheit hat die Blindleistung Q?", options:["kW","kVA","kvar"], a:2, hint:"„var“ steht für Volt-Ampere reaktiv.", explain:"Blindleistung in var bzw. kvar, Scheinleistung in VA bzw. kVA, Wirkleistung in W bzw. kW."},
+        {type:"truefalse", q:"Blindleistung verrichtet keine nutzbare Arbeit, belastet aber trotzdem Leitungen und Transformatoren.", a:true, hint:"Sie pendelt zwischen Netz und Verbraucher hin und her.", explain:"Blindleistung baut Magnetfelder auf und ab. Der zugehörige Blindstrom fließt aber durch die Leitungen und erwärmt sie."},
+        {type:"gap", q:"P = 8 kW, S = 10 kVA. Der Leistungsfaktor beträgt cos φ = ___", a:["0,8","0,80"], hint:"cos φ = P / S", explain:"cos φ = 8 kW / 10 kVA = 0,8."},
+        {type:"choice", q:"Wofür braucht ein Asynchronmotor Blindleistung?", options:["Zum Aufbau des magnetischen Drehfelds","Zum Erwärmen der Wicklung","Zum Antrieb des Lüfterrads"], a:0, hint:"Ohne Magnetfeld kein Drehmoment.", explain:"Die induktive Blindleistung magnetisiert Ständer und Läufer – das Drehfeld entsteht."},
+        {type:"truefalse", q:"Bei cos φ = 1 wird nur Wirkleistung übertragen.", a:true, hint:"cos φ = 1 bedeutet φ = 0°.", explain:"Dann sind S und P gleich groß, Q = 0."},
+        {type:"sort", q:"Sortiere vom schlechtesten zum besten Leistungsfaktor.", items:["cos φ = 0,6","cos φ = 0,75","cos φ = 0,9","cos φ = 1,0"], hint:"Je näher an 1, desto besser.", explain:"Ein großer cos φ bedeutet wenig Blindleistung im Verhältnis zur Wirkleistung."}
+      ],
+      standard:[
+        {type:"gap", q:"P = 12 kW, Q = 9 kvar. Scheinleistung S = ___ kVA", a:["15","15,0"], hint:"S = √(P² + Q²)", explain:"S = √(144 + 81) = √225 = 15 kVA."},
+        {type:"gap", q:"S = 20 kVA, cos φ = 0,8. Wirkleistung P = ___ kW", a:["16","16,0"], hint:"P = S · cos φ", explain:"P = 20 · 0,8 = 16 kW."},
+        {type:"gap", q:"S = 20 kVA, cos φ = 0,8. Blindleistung Q = ___ kvar", a:["12","12,0"], hint:"sin φ = √(1 − cos²φ) = 0,6", explain:"Q = S · sin φ = 20 · 0,6 = 12 kvar."},
+        {type:"gap", q:"P = 16 kW, Q = 12 kvar. tan φ = ___", a:["0,75"], hint:"tan φ = Q / P", explain:"tan φ = 12 / 16 = 0,75."},
+        {type:"choice", q:"Warum darf man P und Q nicht einfach zu S addieren?", options:["Weil Q negativ ist","Weil P und Q um 90° phasenverschoben sind und geometrisch addiert werden","Weil S immer kleiner als P ist"], a:1, hint:"Denk an das rechtwinklige Leistungsdreieck.", explain:"P und Q stehen senkrecht aufeinander: S² = P² + Q² (Satz des Pythagoras)."},
+        {type:"truefalse", q:"Bei einer induktiven Last (z. B. Motor) eilt der Strom der Spannung nach.", a:true, hint:"„Bei Induktivitäten die Ströme sich verspäten.“", explain:"Induktive Last: Strom nacheilend. Kapazitive Last (Kondensator): Strom voreilend."}
+      ],
+      profi:[
+        {type:"gap", q:"cos φ = 0,85. Phasenverschiebungswinkel φ = ___ ° (1 Nachkommastelle)", a:["31,8","31,79"], hint:"φ = arccos(0,85) – Taschenrechner auf DEG.", explain:"φ = arccos 0,85 ≈ 31,8°."},
+        {type:"gap", q:"P = 30 kW, cos φ = 0,8. Blindleistung Q = ___ kvar (1 Nachkommastelle)", a:["22,5"], hint:"Q = P · tan φ, tan φ = 0,6 / 0,8.", explain:"tan φ = 0,75 → Q = 30 · 0,75 = 22,5 kvar."},
+        {type:"gap", q:"S = 50 kVA, Q = 30 kvar. cos φ = ___", a:["0,8","0,80"], hint:"Erst P = √(S² − Q²), dann cos φ = P/S.", explain:"P = √(2500 − 900) = 40 kW → cos φ = 40/50 = 0,8."},
+        {type:"choice", q:"Wie viel Wirkleistung kann ein 400-kVA-Transformator bei cos φ = 0,8 höchstens übertragen?", options:["320 kW","400 kW","500 kW"], a:0, hint:"Der Trafo ist auf die Scheinleistung bemessen.", explain:"P = 400 kVA · 0,8 = 320 kW. Bei cos φ = 1 wären 400 kW möglich – Kompensation macht Trafo-Leistung frei."},
+        {type:"truefalse", q:"Ein Kondensator nimmt kapazitive Blindleistung auf, die der induktiven Blindleistung eines Motors entgegengerichtet ist.", a:true, hint:"Im Zeigerbild zeigt Q_C nach unten.", explain:"Kapazitive und induktive Blindleistung heben sich teilweise auf – genau das nutzt die Kompensation."},
+        {type:"sort", q:"Sortiere nach dem Winkel φ – vom kleinsten zum größten.", items:["cos φ = 0,95","cos φ = 0,9","cos φ = 0,8","cos φ = 0,6"], hint:"Kleiner cos φ → großer Winkel.", explain:"18,2° < 25,8° < 36,9° < 53,1°."}
+      ]},
+    { id:"motor", icon:"🔄", title:"Motor & Leistungsschild", sub:"η · P_zu · S = √3·U·I",
+      basis:[
+        {type:"truefalse", q:"Die Leistung auf dem Leistungsschild eines Motors ist die abgegebene mechanische Leistung an der Welle.", a:true, hint:"Gemeint ist das, was der Motor „liefert“.", explain:"P_N ist die Wellenleistung. Aufgenommen wird mehr: P_zu = P_ab / η."},
+        {type:"gap", q:"P_ab = 9 kW, η = 0,9. Aufgenommene Wirkleistung P_zu = ___ kW", a:["10","10,0"], hint:"P_zu = P_ab / η", explain:"P_zu = 9 / 0,9 = 10 kW."},
+        {type:"choice", q:"Welche Formel gilt für die Scheinleistung im Drehstromnetz?", options:["S = U · I","S = √3 · U · I","S = 3 · U · I"], a:1, hint:"U ist die Außenleiterspannung, I der Leiterstrom.", explain:"S = √3 · U · I mit U = 400 V (Außenleiter) und I = Leiterstrom."},
+        {type:"choice", q:"Auf dem Leistungsschild steht „400 V Δ“. Was bedeutet das?", options:["Wicklungen in Dreieck an 400 V Außenleiterspannung","Wicklungen in Stern an 400 V","Motor nur für Gleichspannung"], a:0, hint:"Δ ist das Zeichen für Dreieck.", explain:"Δ = Dreieckschaltung: Jede Wicklung liegt an 400 V."},
+        {type:"truefalse", q:"Im Leerlauf hat ein Asynchronmotor einen sehr schlechten Leistungsfaktor.", a:true, hint:"Magnetisieren muss er auch ohne Last.", explain:"Im Leerlauf ist P klein, die Magnetisierungs-Blindleistung aber fast so groß wie bei Nennlast → cos φ oft nur 0,1–0,3."},
+        {type:"gap", q:"√3 ≈ ___ (2 Nachkommastellen)", a:["1,73"], hint:"Wurzel aus 3.", explain:"√3 ≈ 1,73 – der Verkettungsfaktor im Drehstromnetz (400 V = √3 · 230 V)."}
+      ],
+      standard:[
+        {type:"gap", q:"U = 400 V, I = 10 A. Scheinleistung S = ___ kVA (2 Nachkommastellen)", a:["6,93"], hint:"S = √3 · U · I", explain:"S = 1,732 · 400 V · 10 A ≈ 6 928 VA = 6,93 kVA."},
+        {type:"gap", q:"Leistungsschild 15 kW, η = 90 %. P_zu = ___ kW (2 Nachkommastellen)", a:["16,67","16,7"], hint:"η als 0,9 einsetzen.", explain:"P_zu = 15 / 0,9 = 16,67 kW."},
+        {type:"gap", q:"P_zu = 16,67 kW, cos φ = 0,85. S = ___ kVA (2 Nachkommastellen)", a:["19,61","19,6"], hint:"S = P / cos φ", explain:"S = 16,67 / 0,85 ≈ 19,61 kVA."},
+        {type:"gap", q:"S = 19,61 kVA, U = 400 V. Leiterstrom I = ___ A (1 Nachkommastelle)", a:["28,3"], hint:"I = S / (√3 · U)", explain:"I = 19 610 VA / 692,8 V ≈ 28,3 A."},
+        {type:"choice", q:"Warum sinkt der cos φ eines Motors bei Teillast?", options:["Die Magnetisierungs-Blindleistung bleibt fast gleich, die Wirkleistung sinkt","Die Spannung steigt","Der Motor dreht schneller"], a:0, hint:"Was ändert sich mit der Last – P oder Q?", explain:"Q bleibt nahezu konstant, P wird kleiner → φ wird größer, cos φ sinkt. Motoren nicht überdimensionieren!"},
+        {type:"sort", q:"Bringe den Rechenweg vom Leistungsschild zum Leiterstrom in die richtige Reihenfolge.", items:["P_ab vom Leistungsschild ablesen","P_zu = P_ab / η","S = P_zu / cos φ","I = S / (√3 · U)"], hint:"Von der Welle zurück zum Netz.", explain:"Wellenleistung → aufgenommene Wirkleistung → Scheinleistung → Strom."}
+      ],
+      profi:[
+        {type:"gap", q:"Motor: 7,5 kW, η = 0,88, cos φ = 0,82, 400 V. Nennstrom I = ___ A (1 Nachkommastelle)", a:["15","15,0"], hint:"P_zu = 7,5/0,88; S = P_zu/0,82; I = S/(√3·400).", explain:"P_zu ≈ 8,52 kW, S ≈ 10,39 kVA → I ≈ 15,0 A."},
+        {type:"gap", q:"Gleicher Motor (S ≈ 10,39 kVA, cos φ = 0,82). Blindleistung Q = ___ kvar (2 Nachkommastellen)", a:["5,95","5,94","5,96","5,9"], hint:"sin φ = √(1 − 0,82²) ≈ 0,572", explain:"Q = 10,39 · 0,572 ≈ 5,95 kvar."},
+        {type:"gap", q:"Leistungsschild: 22 kW, 400 V, 41 A, cos φ 0,86. Wirkungsgrad η = ___ % (ganze Zahl)", a:["90","90 %","90%"], hint:"P_zu = √3 · U · I · cos φ, dann η = P_ab / P_zu.", explain:"P_zu = 1,732 · 400 · 41 · 0,86 ≈ 24,43 kW → η = 22 / 24,43 ≈ 0,90 = 90 %."},
+        {type:"choice", q:"Leistungsschild: „400/690 V Δ/Y“. Wie schließt man den Motor am 400-V-Netz an?", options:["In Dreieck","In Stern","Egal – beides geht"], a:0, hint:"Jede Wicklung verträgt 400 V.", explain:"Wicklungsspannung 400 V: am 400-V-Netz Dreieck, am 690-V-Netz Stern."},
+        {type:"truefalse", q:"Der Leerlaufstrom eines Asynchronmotors ist praktisch null.", a:false, hint:"Der Magnetisierungsstrom fließt immer.", explain:"Der Leerlaufstrom beträgt je nach Motor etwa 30–50 % des Nennstroms – fast reiner Blindstrom."},
+        {type:"sort", q:"Sortiere die Betriebszustände vom kleinsten zum größten cos φ.", items:["Leerlauf","25 % Last","50 % Last","Nennlast"], hint:"Je mehr Wirkleistung, desto besser der cos φ.", explain:"Typisch etwa 0,15 → 0,5 → 0,7 → 0,85: Der Motor arbeitet am besten nahe Nennlast."}
+      ]},
+    { id:"qc", icon:"🔋", title:"Kompensation berechnen", sub:"tan φ · Q_C = P·(tan φ₁ − tan φ₂)",
+      basis:[
+        {type:"choice", q:"Was ist das Ziel der Blindleistungskompensation?", options:["Die Wirkleistung des Motors erhöhen","Den Blindstrom in den Zuleitungen verringern","Die Drehzahl erhöhen"], a:1, hint:"Was soll durch die Leitungen NICHT mehr fließen?", explain:"Die Blindleistung wird vor Ort vom Kondensator geliefert – das Netz und die Leitungen werden entlastet."},
+        {type:"truefalse", q:"Durch die Kompensation ändert sich die Wirkleistung des Motors.", a:false, hint:"Der Motor arbeitet genau wie vorher.", explain:"P bleibt gleich. Nur Q und damit S und I im Netz werden kleiner."},
+        {type:"gap", q:"Q₁ = 10 kvar, Kondensatorleistung Q_C = 6 kvar. Restblindleistung Q₂ = ___ kvar", a:["4","4,0"], hint:"Q₂ = Q₁ − Q_C", explain:"Q₂ = 10 − 6 = 4 kvar."},
+        {type:"choice", q:"Mit welchem Bauteil kompensiert man induktive Blindleistung?", options:["Drosselspule","Kondensator","Ohmscher Widerstand"], a:1, hint:"Gesucht ist kapazitive Blindleistung.", explain:"Kondensatoren liefern kapazitive Blindleistung."},
+        {type:"truefalse", q:"Nach der Kompensation fließt in der Zuleitung zum Motor ein kleinerer Strom.", a:true, hint:"S wird kleiner, U bleibt gleich.", explain:"I = S / (√3 · U) – kleineres S, kleinerer Strom, geringere Leitungsverluste."},
+        {type:"choice", q:"Auf welchen Leistungsfaktor wird in der Praxis meist kompensiert?", options:["cos φ ≈ 0,5","cos φ ≈ 0,9 bis 0,95","cos φ ≈ 1,5"], a:1, hint:"cos φ kann nie größer als 1 sein.", explain:"Üblich sind 0,9–0,95 (induktiv). Genau 1 wäre unwirtschaftlich und riskiert Überkompensation."}
+      ],
+      standard:[
+        {type:"gap", q:"cos φ₁ = 0,8. tan φ₁ = ___", a:["0,75"], hint:"tan φ = sin φ / cos φ = 0,6 / 0,8", explain:"tan φ₁ = 0,6 / 0,8 = 0,75."},
+        {type:"gap", q:"cos φ₂ = 0,95. tan φ₂ = ___ (2 Nachkommastellen)", a:["0,33","0,329"], hint:"sin φ₂ = √(1 − 0,95²) ≈ 0,312", explain:"tan φ₂ = 0,312 / 0,95 ≈ 0,33."},
+        {type:"gap", q:"P = 20 kW, cos φ₁ = 0,8 → cos φ₂ = 0,95. Q_C = ___ kvar (1 Nachkommastelle)", a:["8,4","8,43","8,42"], hint:"Q_C = P · (tan φ₁ − tan φ₂) = 20 · (0,75 − 0,33)", explain:"Q_C = 20 · 0,421 ≈ 8,4 kvar."},
+        {type:"gap", q:"P = 20 kW, cos φ₂ = 0,95. Neue Scheinleistung S₂ = ___ kVA (2 Nachkommastellen)", a:["21,05","21,1"], hint:"S₂ = P / cos φ₂", explain:"S₂ = 20 / 0,95 ≈ 21,05 kVA (vorher 25 kVA)."},
+        {type:"choice", q:"P = 20 kW: Kompensation von cos φ = 0,8 auf 0,95. Um wie viel Prozent sinkt der Leiterstrom?", options:["≈ 5 %","≈ 16 %","≈ 42 %"], a:1, hint:"I ~ S: vergleiche 25 kVA und 21,05 kVA.", explain:"(25 − 21,05) / 25 ≈ 0,16 → rund 16 % weniger Strom."},
+        {type:"sort", q:"Bringe den Rechenweg zur Kondensatorleistung in die richtige Reihenfolge.", items:["tan φ₁ aus cos φ₁ berechnen","tan φ₂ aus dem Ziel-cos φ₂ berechnen","Q_C = P · (tan φ₁ − tan φ₂)","Kondensator mit passender Leistung auswählen"], hint:"Erst die beiden Winkel, dann die Differenz.", explain:"Ist-Zustand → Ziel → Kondensatorleistung → Bauteilwahl."}
+      ],
+      profi:[
+        {type:"gap", q:"Motor: P_zu = 16,67 kW, cos φ₁ = 0,85, Ziel cos φ₂ = 0,95. Q_C = ___ kvar (2 Nachkommastellen)", a:["4,85","4,84","4,86"], hint:"tan φ₁ ≈ 0,620, tan φ₂ ≈ 0,329.", explain:"Q_C = 16,67 · (0,620 − 0,329) ≈ 4,85 kvar."},
+        {type:"gap", q:"Kompensation von cos φ = 0,85 auf 0,95 bei gleicher Wirkleistung: Die Leitungsverluste sinken um rund ___ % (ganze Zahl)", a:["20"], hint:"I₂/I₁ = cos φ₁ / cos φ₂, Verluste ~ I².", explain:"(0,85 / 0,95)² ≈ 0,80 → etwa 20 % weniger Verluste."},
+        {type:"truefalse", q:"Bei gleicher Wirkleistung und Spannung gilt: I₂ / I₁ = cos φ₁ / cos φ₂.", a:true, hint:"I = P / (√3 · U · cos φ)", explain:"Setzt man I = P/(√3·U·cos φ) ein, kürzen sich P, √3 und U heraus."},
+        {type:"choice", q:"Warum kompensiert man meist nicht auf cos φ = 1?", options:["Weil das physikalisch unmöglich ist","Weil man für wenig zusätzlichen Nutzen viel mehr Kondensatorleistung braucht und bei Lastschwankungen überkompensiert","Weil der Motor dann stehen bleibt"], a:1, hint:"Vergleiche Q_C für 0,8 → 0,95 und 0,8 → 1 bei P = 20 kW.", explain:"0,8 → 0,95: 8,4 kvar; 0,8 → 1: 15 kvar – fast das Doppelte für nur ~5 % weniger Strom. Dazu droht bei Teillast kapazitiver Betrieb."},
+        {type:"gap", q:"Ein Motor hat Q = 10 kvar und läuft 2 000 h im Jahr. Blindarbeit W_q = ___ kvarh", a:["20000","20.000"], hint:"W_q = Q · t", explain:"W_q = 10 kvar · 2 000 h = 20 000 kvarh."},
+        {type:"gap", q:"P = 16 kW, Q = 12 kvar, 2 000 h/a. Der Netzbetreiber berechnet Blindarbeit über 50 % der Wirkarbeit. Kostenpflichtig: ___ kvarh", a:["8000","8.000"], hint:"W = 32 000 kWh → frei sind 16 000 kvarh.", explain:"W_q = 24 000 kvarh − 16 000 kvarh frei = 8 000 kvarh kostenpflichtig."}
+      ]},
+    { id:"kondensator", icon:"🧲", title:"Kondensatoren & Praxis", sub:"C_Δ · C_Y · Einzel-, Gruppen-, Zentralkompensation",
+      basis:[
+        {type:"choice", q:"In welcher Einheit gibt man die Kapazität eines Kompensationskondensators meist an?", options:["Mikrofarad (µF)","Henry (H)","Ohm (Ω)"], a:0, hint:"Farad ist die Einheit der Kapazität.", explain:"Kompensationskondensatoren haben typisch einige 10 bis einige 100 µF."},
+        {type:"truefalse", q:"Kompensationskondensatoren brauchen Entladewiderstände.", a:true, hint:"Was passiert mit der Ladung nach dem Abschalten?", explain:"Ohne Entladung bliebe gefährliche Spannung am Kondensator stehen – die Widerstände entladen ihn nach dem Abschalten."},
+        {type:"choice", q:"Was versteht man unter Einzelkompensation?", options:["Kondensator direkt am Motor, wird mit ihm zusammen geschaltet","Eine geregelte Anlage an der Hauptverteilung","Ein Kondensator für das ganze Stadtnetz"], a:0, hint:"„Einzeln“ = je Verbraucher.", explain:"Bei der Einzelkompensation hat jeder Motor seinen eigenen Kondensator."},
+        {type:"choice", q:"Was ist eine Zentralkompensation?", options:["Ein Kondensator in jedem Motor","Eine geregelte Kondensatorbatterie an der Hauptverteilung","Ein Kondensator im Lichtschalter"], a:1, hint:"Zentral = an einer Stelle für alle.", explain:"Ein Blindleistungsregler schaltet Kondensatorstufen je nach aktuellem Bedarf zu und ab."},
+        {type:"truefalse", q:"In Dreieckschaltung liegt an jedem Kondensator die Außenleiterspannung von 400 V.", a:true, hint:"Δ: zwischen zwei Außenleitern.", explain:"Dreieck: 400 V je Kondensator. Stern: 230 V je Kondensator."},
+        {type:"gap", q:"Kreisfrequenz bei 50 Hz: ω = 2 · π · f ≈ ___ 1/s (ganze Zahl)", a:["314"], hint:"2 · 3,1416 · 50", explain:"ω = 2 · π · 50 Hz ≈ 314 s⁻¹."}
+      ],
+      standard:[
+        {type:"choice", q:"Für dieselbe Kompensationsleistung braucht man in Sternschaltung …", options:["… ein Drittel der Kapazität wie in Dreieck","… die gleiche Kapazität wie in Dreieck","… die dreifache Kapazität wie in Dreieck"], a:2, hint:"Q ~ U², und im Stern liegt nur 230 V an.", explain:"(400/230)² = 3 → in Stern ist je Kondensator die dreifache Kapazität nötig. Deshalb meist Dreieck."},
+        {type:"gap", q:"Q_C = 6 kvar, Dreieckschaltung, 400 V, 50 Hz. Kapazität je Kondensator C_Δ = ___ µF (1 Nachkommastelle)", a:["39,8","40"], hint:"C_Δ = Q_C / (3 · ω · U²)", explain:"C_Δ = 6 000 / (3 · 314,16 · 400²) ≈ 39,8 µF."},
+        {type:"gap", q:"Q_C = 6 kvar, Sternschaltung, 400 V, 50 Hz. Kapazität je Kondensator C_Y = ___ µF (ganze Zahl)", a:["119","119,4"], hint:"C_Y = Q_C / (ω · U²) mit U = 400 V", explain:"C_Y = 6 000 / (314,16 · 400²) ≈ 119 µF – dreimal so viel wie in Dreieck."},
+        {type:"gap", q:"Q_C = 6 kvar an 400 V. Leiterstrom der Kondensatorbatterie I_C = ___ A (2 Nachkommastellen)", a:["8,66","8,7"], hint:"I_C = Q_C / (√3 · U)", explain:"I_C = 6 000 / 692,8 ≈ 8,66 A."},
+        {type:"choice", q:"Wann ist eine Gruppenkompensation sinnvoll?", options:["Wenn mehrere Motoren meist gemeinsam ein- und ausgeschaltet werden","Wenn nur eine Glühlampe angeschlossen ist","Wenn gar keine Motoren vorhanden sind"], a:0, hint:"Eine Gruppe = mehrere Verbraucher an einer Unterverteilung.", explain:"Ein gemeinsamer Kondensator für eine Verbrauchergruppe – weniger Bauteile als bei Einzelkompensation."},
+        {type:"truefalse", q:"Bei Zentralkompensation werden die Leitungen von der Hauptverteilung bis zu den Motoren nicht entlastet.", a:true, hint:"Wo wird die Blindleistung bereitgestellt?", explain:"Der Blindstrom fließt weiter zwischen Hauptverteilung und Motor – entlastet werden nur Netz, Trafo und Hauptleitung."}
+      ],
+      profi:[
+        {type:"truefalse", q:"Bei Einzelkompensation kann ein zu großer Kondensator nach dem Abschalten den auslaufenden Motor selbst erregen und Überspannungen erzeugen.", a:true, hint:"Kondensator + magnetisierte Maschine = Generator?", explain:"Liefert der Kondensator mehr als die Leerlauf-Blindleistung, arbeitet der auslaufende Motor als selbsterregter Generator – gefährliche Überspannungen."},
+        {type:"choice", q:"Welcher Richtwert gilt für Q_C bei der Einzelkompensation eines Motors?", options:["Q_C ≈ 90 % der Leerlauf-Blindleistung","Q_C ≈ 200 % der Nennblindleistung","Q_C ≈ Nennleistung des Motors in kW"], a:0, hint:"Gefahr Selbsterregung – lieber etwas weniger.", explain:"Q_C ≤ ca. 0,9 · Q₀ (Leerlauf-Blindleistung, ≈ √3 · U · I₀)."},
+        {type:"gap", q:"Leerlaufstrom eines Motors: I₀ = 10 A bei 400 V (fast reiner Blindstrom). Höchstens zulässige Q_C nach 90-%-Regel: ___ kvar (1 Nachkommastelle)", a:["6,2","6,24","6,23"], hint:"Q₀ ≈ √3 · U · I₀, davon 90 %.", explain:"Q₀ ≈ 1,732 · 400 · 10 ≈ 6,93 kvar → 0,9 · 6,93 ≈ 6,2 kvar."},
+        {type:"gap", q:"Drei Kondensatoren mit je 32 µF in Dreieck an 400 V, 50 Hz. Kompensationsleistung Q_C = ___ kvar (2 Nachkommastellen)", a:["4,83","4,82","4,8"], hint:"Q_C = 3 · ω · C · U²", explain:"Q_C = 3 · 314,16 · 32·10⁻⁶ · 400² ≈ 4 825 var ≈ 4,83 kvar."},
+        {type:"choice", q:"Ein Betrieb hat viele Frequenzumrichter (Oberschwingungen). Welche Kompensation ist sinnvoll?", options:["Verdrosselte Kompensationsanlage","Möglichst große Kondensatoren ohne Drossel","Gar keine Schutzmaßnahme"], a:0, hint:"Kondensator + Netzinduktivität können in Resonanz geraten.", explain:"Vorgeschaltete Drosseln verschieben die Resonanzfrequenz unter die Oberschwingungen und schützen die Kondensatoren."},
+        {type:"sort", q:"Vor Arbeiten an einer Kompensationsanlage: Bringe die 5 Sicherheitsregeln in die richtige Reihenfolge.", items:["Freischalten","Gegen Wiedereinschalten sichern","Spannungsfreiheit feststellen (nach Entladezeit)","Erden und kurzschließen","Benachbarte, unter Spannung stehende Teile abdecken"], hint:"DIN VDE 0105-100 – Kondensatoren können nachgeladen sein!", explain:"Die 5 Sicherheitsregeln. Bei Kondensatoren die Entladezeit abwarten und erst nach Feststellen der Spannungsfreiheit erden und kurzschließen."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Leistungen im Drehstromnetz", rows:[["Scheinleistung","S = √3 · U · I  in VA"],["Wirkleistung","P = S · cos φ  in W"],["Blindleistung","Q = S · sin φ = P · tan φ  in var"],["Leistungsdreieck","S² = P² + Q²"],["Leistungsfaktor","cos φ = P / S"]]},
+    {title:"Motor", rows:[["Leistungsschild","P_N = abgegebene Wellenleistung P_ab"],["Aufgenommene Wirkleistung","P_zu = P_ab / η"],["Nennstrom","I = P_zu / (√3 · U · cos φ)"],["Merke","Bei Teillast und Leerlauf sinkt cos φ stark – Blindleistung bleibt fast gleich."]]},
+    {title:"Kompensation", rows:[["Kondensatorleistung","Q_C = P · (tan φ₁ − tan φ₂)"],["Restblindleistung","Q₂ = Q₁ − Q_C"],["Neue Scheinleistung","S₂ = P / cos φ₂"],["Stromverhältnis","I₂ / I₁ = cos φ₁ / cos φ₂"],["Leitungsverluste","P_V ~ I²"],["Üblicher Zielwert","cos φ ≈ 0,9 … 0,95 induktiv"]]},
+    {title:"Kondensatoren (ω = 2·π·f ≈ 314 s⁻¹)", rows:[["Dreieck, je Kondensator","C_Δ = Q_C / (3 · ω · U²), U = 400 V am Kondensator"],["Stern, je Kondensator","C_Y = Q_C / (ω · U²) = 3 · C_Δ, 230 V am Kondensator"],["Strom der Batterie","I_C = Q_C / (√3 · U)"],["Einzelkompensation","Q_C ≤ ca. 0,9 · Leerlauf-Blindleistung"],["Sicherheit","Entladewiderstände, Entladezeit abwarten"]]},
+    {title:"Kompensationsarten", rows:[["Einzelkompensation","Kondensator am Motor – entlastet die ganze Leitung"],["Gruppenkompensation","ein Kondensator für mehrere gemeinsam geschaltete Verbraucher"],["Zentralkompensation","geregelte Anlage an der Hauptverteilung – passt sich der Last an"],["Mit Oberschwingungen","verdrosselte Anlage"]]},
+    {title:"Typische Werte", rows:[["cos φ ↔ tan φ","0,6 ↔ 1,33 · 0,8 ↔ 0,75 · 0,85 ↔ 0,62 · 0,9 ↔ 0,48 · 0,95 ↔ 0,33"],["Blindarbeit (übliche Regel)","kostenpflichtig über 50 % der Wirkarbeit (tan φ > 0,5 ≈ cos φ < 0,9) – je Netzbetreiber verschieden"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Prüf noch einmal die Einheiten.","Kein Problem – auch Elektroingenieur:innen rechnen zweimal.","Nicht ganz. Formel aufschreiben, Werte einsetzen!","Noch nicht – √3 vergessen?"],
+  rightMsgs: ["Richtig! 🎉","Voll kompensiert! ⚡","Genau so! ✅","Super gerechnet! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Neuling","Elektroniker:in","Techniker:in","Anlagenplaner:in","Energiemanager:in","Ingenieur:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#1d4ed8","#14855a","#f5b301","#f59e0b","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
