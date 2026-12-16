@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="de">
+<head><script src="/lib/lw-gate.js?v=2" data-mode="hash"></script><script src="/warp-in.js?v=5"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Arbeitsblatt Blindleistungskompensation am Drehstromasynchronmotor (Ingenieurwissenschaften, Herr H)
+  Seite 1–2: Arbeitsblatt für Lernende. Seite 3: Lösungsblatt – nur sichtbar mit #lehrer (Lehrkraft-Schutz, Passwort wie in der Lerngalaxie).
+  Drucken bzw. „Als PDF speichern“ über den Knopf oben. Stil: TSST-Klassik.
+-->
+<title>Arbeitsblatt Blindleistungskompensation · Drehstromasynchronmotor</title>
+<style>
+:root{--navy:#1F4E79;--blue:#2E75B6;--sky:#EEF3F9;--org:#C55A11;--ink:#1d2433;--mut:#6b7280;--line:#c9d5e6}
+*{box-sizing:border-box}
+html{background:#e9eef5}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);font-size:10pt;line-height:1.34}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#ffffffee;border-bottom:1px solid #d7deea;font-size:15px}
+.bar a,.bar button{font:inherit;font-weight:700;text-decoration:none;color:var(--ink);background:#fff;border:1px solid #cfd8e6;border-radius:999px;padding:7px 14px;cursor:pointer}
+.bar button.main{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar .hint{color:var(--mut);font-size:13px}
+.page{width:210mm;height:297mm;margin:12px auto 18px;background:#fff;box-shadow:0 10px 30px -12px #1d2a4455;padding:11mm 15mm 10mm;position:relative;overflow:hidden}
+.logo{display:block;margin:0 auto 1.5mm;width:36mm}
+.kopf{display:flex;justify-content:space-between;color:#7a7f88;font-size:8.5pt;border-bottom:1.2px solid var(--blue);padding-bottom:1.2mm;margin-bottom:4mm}
+h1{color:var(--navy);font-size:17pt;margin:0;line-height:1.15}
+.sub{color:#7a7f88;font-style:italic;margin:.5mm 0 2.5mm}
+.nkd{display:flex;gap:6mm;margin-bottom:3mm;font-size:10pt}
+.nkd span{flex:1;border-bottom:1px solid #888;padding-bottom:2.5mm}
+.nkd span:first-child{flex:2}
+.task{margin:0 0 2.8mm}
+.th{display:flex;align-items:center;gap:2.5mm;color:var(--navy);font-weight:700;font-size:11.5pt;margin-bottom:1.5mm}
+.th i{font-style:normal;background:var(--navy);color:#fff;width:6.5mm;height:6.5mm;display:grid;place-items:center;border-radius:1.5px;font-size:10.5pt}
+.th small{margin-left:auto;color:var(--mut);font-weight:400;font-size:8.5pt}
+.auf{background:var(--sky);border-left:3px solid var(--blue);padding:1.4mm 3mm;font-weight:700;margin-bottom:1.6mm}
+.box{border:1px solid var(--line);border-radius:2px;padding:2mm 3mm;margin:0 0 2.8mm;background:#fbfcfe}
+.box h3{margin:0 0 1.2mm;color:var(--navy);font-size:10.5pt}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+table{border-collapse:collapse;width:100%;font-size:9.3pt}
+th,td{border:1px solid #b9c6d8;padding:.7mm 2mm;text-align:left;vertical-align:middle}
+th{background:var(--sky);color:var(--navy)}
+td.e{height:6.3mm}.tt td.e{height:5.2mm}
+td.n,th.n{text-align:right}
+.lines div{border-bottom:1px solid #aab3c2;height:6.2mm}
+.f{font-family:Cambria,"Times New Roman",serif;font-size:11pt}
+.org{color:var(--org);font-weight:700}
+.match td{height:6.3mm}
+.star{border:1.5px dashed var(--org);border-radius:3px;padding:2mm 3mm;margin-top:1mm}
+.star b{color:var(--org)}
+.wall{display:flex;gap:4mm;align-items:center}
+.fuss{position:absolute;left:15mm;right:15mm;bottom:6mm;display:flex;justify-content:space-between;color:#8a8f98;font-size:8pt;border-top:1px solid #dfe5ee;padding-top:1.2mm}
+.loes{font-size:9.2pt;line-height:1.3}.loes table{font-size:8.8pt}.loes .sol{color:#0b5f2e}
+.loes .auf{background:#eaf6ee;border-left-color:#1d9a6c}
+.lbadge{display:inline-block;background:var(--org);color:#fff;font-weight:700;font-size:8.5pt;padding:.6mm 2.5mm;border-radius:2px;margin-left:2mm;vertical-align:middle}
+#loesung{display:none}
+html.lehrer #loesung{display:block}
+@media print{
+  html{background:#fff}
+  .bar{display:none}
+  .page{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+  .page:last-of-type{page-break-after:auto}
+  @page{size:A4;margin:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:820px){.page{transform-origin:top left;}}
+.ts{border:1.5px solid #555;border-radius:3px;background:#f4f4f2;padding:1.5mm 2.5mm;font-family:"Courier New",monospace;font-size:8.6pt;line-height:1.35;min-width:58mm}
+.ts b{font-family:"Trebuchet MS",Arial,sans-serif}
+.ts .g{display:grid;grid-template-columns:auto auto;gap:0 4mm}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="/#meine" title="Zurück zur Lernwelt">← Lernwelt</a>
+  <button class="main" type="button" onclick="window.print()">🖨️ Drucken / als PDF speichern</button>
+  <span class="hint" id="hint">Tipp: Im Druckfenster „Als PDF speichern“ wählen · Ränder: keine</span>
+</div>
+
+<!-- ================= SEITE 1 ================= -->
+<section class="page">
+  <img class="logo" src="/arbeitsblatt-werkstatt/tsst-logo.png" alt="Technische Schulen des Kreises Steinfurt">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Elektrotechnik · Blindleistungskompensation</span><span>Herr H</span></div>
+  <h1>Blindleistung kompensieren am Drehstrommotor</h1>
+  <div class="sub">Leistungen berechnen, Kondensatoren bemessen, Nutzen beurteilen</div>
+  <div class="nkd"><span>Name:</span><span>Klasse:</span><span>Datum:</span></div>
+
+  <div class="box">
+    <h3>📌 Ausgangslage</h3>
+    <div class="wall" style="align-items:flex-start">
+      <div>
+        In einer Tischlerei treibt ein <b>Drehstromasynchronmotor</b> eine Formatkreissäge an. Er läuft rund <b>2&nbsp;000 Stunden im Jahr</b> nahezu bei Nennlast.
+        Der Netzbetreiber hat auf der Stromrechnung <b>Blindarbeit</b> berechnet. Der Elektromeister schlägt vor, den Motor mit einer
+        <b>Kondensatorbatterie</b> direkt am Motor zu kompensieren (Einzelkompensation), Ziel <span class="org">cos φ<sub>2</sub> = 0,95</span>.
+        <div style="margin-top:1.2mm">Laut Datenblatt hat der Motor bei Nennlast den Wirkungsgrad <b>η&nbsp;=&nbsp;90&nbsp;%</b>. Netz: 3/N/PE AC 400/230 V, 50 Hz.</div>
+      </div>
+      <div class="ts" style="flex:none">
+        <b>Leistungsschild</b>
+        <div class="g"><span>3~ Mot.</span><span>Nr. 2026-1187</span>
+        <span>400 V Δ</span><span>28,3 A</span>
+        <span>15 kW S1</span><span>cos φ 0,85</span>
+        <span>1460 min⁻¹</span><span>50 Hz</span>
+        <span>IP 55</span><span>Isol.-Kl. F</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>📐 Formeln</h3>
+    <div class="cols" style="gap:2mm 6mm">
+      <div>
+        <div class="f">P<sub>zu</sub> = P<sub>ab</sub> / η &nbsp;&nbsp;(Leistungsschild: P<sub>ab</sub>)</div>
+        <div class="f">S = √3 · U · I</div>
+        <div class="f">P = S · cos φ &nbsp;&nbsp;·&nbsp;&nbsp; Q = S · sin φ</div>
+        <div class="f">S² = P² + Q² &nbsp;&nbsp;·&nbsp;&nbsp; tan φ = Q / P</div>
+      </div>
+      <div>
+        <div class="f">Q<sub>C</sub> = P · (tan φ<sub>1</sub> − tan φ<sub>2</sub>)</div>
+        <div class="f">C<sub>Δ</sub> = Q<sub>C</sub> / (3 · ω · U²) &nbsp;&nbsp;(je Kondensator)</div>
+        <div class="f">C<sub>Y</sub> = Q<sub>C</sub> / (ω · U²) &nbsp;&nbsp;(je Kondensator)</div>
+        <div class="f">ω = 2 · π · f &nbsp;&nbsp;·&nbsp;&nbsp; U = Außenleiterspannung</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>1</i>Fachbegriffe sicher zuordnen<small>ca. 5 min</small></div>
+    <div class="auf">Ordne jeder Größe Formelzeichen und Einheit zu und erkläre ihre Bedeutung in einem kurzen Satz.</div>
+    <table class="match">
+      <tr><th style="width:24%">Größe</th><th style="width:11%">Zeichen</th><th style="width:13%">Einheit</th><th>Bedeutung</th></tr>
+      <tr><td>Wirkleistung</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Blindleistung</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Scheinleistung</td><td class="e"></td><td></td><td></td></tr>
+      <tr><td>Leistungsfaktor</td><td class="e"></td><td></td><td></td></tr>
+    </table>
+    <div style="font-size:9pt;color:var(--mut);margin-top:1mm">Zur Auswahl: P · Q · S · cos φ &nbsp;|&nbsp; kVA · kW · ohne Einheit · kvar</div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>2</i>Leistungen des Motors vor der Kompensation<small>ca. 10 min</small></div>
+    <div class="auf">Berechne aus Leistungsschild und Wirkungsgrad die aufgenommene Wirkleistung, die Scheinleistung, die Blindleistung und den Phasenverschiebungswinkel. Prüfe mit S = √3 · U · I, ob der Nennstrom auf dem Leistungsschild dazu passt.</div>
+    <table>
+      <tr><th style="width:30%">Größe</th><th>Rechenweg</th><th class="n" style="width:20%">Ergebnis</th></tr>
+      <tr><td>aufgenommene Wirkleistung P<sub>zu</sub></td><td class="e"></td><td></td></tr>
+      <tr><td>Scheinleistung S<sub>1</sub></td><td class="e"></td><td></td></tr>
+      <tr><td>sin φ<sub>1</sub> und Winkel φ<sub>1</sub></td><td class="e"></td><td></td></tr>
+      <tr><td>Blindleistung Q<sub>1</sub></td><td class="e"></td><td></td></tr>
+      <tr><td>Kontrolle: √3 · U · I<sub>N</sub></td><td class="e"></td><td></td></tr>
+    </table>
+  </div>
+  <div class="fuss"><span>Arbeitsblatt Blindleistungskompensation · Ingenieurwissenschaften</span><span>Seite 1 von 2</span></div>
+</section>
+
+<!-- ================= SEITE 2 ================= -->
+<section class="page">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Elektrotechnik · Blindleistungskompensation</span><span>Herr H</span></div>
+
+  <div class="task">
+    <div class="th"><i>3</i>Kompensationsleistung berechnen<small>ca. 10 min</small></div>
+    <div class="auf">Berechne die nötige Kondensatorleistung Q<sub>C</sub> für cos φ<sub>2</sub> = 0,95 sowie die verbleibende Blindleistung Q<sub>2</sub>, die neue Scheinleistung S<sub>2</sub> und den neuen Leiterstrom I<sub>2</sub>.</div>
+    <table>
+      <tr><th class="n">tan φ<sub>1</sub></th><th class="n">tan φ<sub>2</sub></th><th class="n">Q<sub>C</sub> in kvar</th><th class="n">Q<sub>2</sub> in kvar</th><th class="n">S<sub>2</sub> in kVA</th><th class="n">I<sub>2</sub> in A</th></tr>
+      <tr><td class="e"></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="lines"><div></div></div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>4</i>Leistungsdreieck zeichnen<small>ca. 10 min</small></div>
+    <div class="auf">Zeichne das Leistungsdreieck vor (P, Q<sub>1</sub>, S<sub>1</sub>) und nach der Kompensation (P, Q<sub>2</sub>, S<sub>2</sub>) in das Raster. Maßstab: <span class="org">1 cm ≙ 2,5 kW bzw. kvar bzw. kVA</span>. Kennzeichne Q<sub>C</sub>, φ<sub>1</sub> und φ<sub>2</sub>.</div>
+    <div class="wall">
+      <svg viewBox="0 0 92 52" width="92mm" height="52mm" style="flex:none" font-family="Trebuchet MS,Arial">
+        <defs><pattern id="g5" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#d3dceb" stroke-width=".25"/></pattern>
+        <pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse" x="6" y="2"><path d="M10 0H0V10" fill="none" stroke="#aebbd0" stroke-width=".35"/></pattern></defs>
+        <rect x="6" y="2" width="85" height="45" fill="url(#g5)"/>
+        <rect x="6" y="2" width="85" height="45" fill="url(#g10)" stroke="#aebbd0" stroke-width=".35"/>
+        <circle cx="6" cy="47" r=".9" fill="#1F4E79"/>
+        <text x="1" y="50.5" font-size="3" fill="#555">0</text>
+        <text x="62" y="51" font-size="3" fill="#555">P (waagerecht) →</text>
+        <text x="0" y="6" font-size="3" fill="#555">Q ↑</text>
+      </svg>
+      <div style="font-size:9pt">
+        <b>Streckenlängen</b>
+        <table class="tt" style="margin-top:1mm">
+          <tr><th>Größe</th><th class="n">Länge in cm</th></tr>
+          <tr><td>P</td><td class="e"></td></tr>
+          <tr><td>Q<sub>1</sub></td><td class="e"></td></tr>
+          <tr><td>Q<sub>C</sub></td><td class="e"></td></tr>
+          <tr><td>Q<sub>2</sub></td><td class="e"></td></tr>
+        </table>
+        <div style="color:var(--mut);margin-top:1mm">Miss S<sub>1</sub> und S<sub>2</sub> in deiner Zeichnung nach und vergleiche mit Aufgabe 2 und 3.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>5</i>Kondensatoren bemessen<small>ca. 8 min</small></div>
+    <div class="auf">Die Kondensatorbatterie besteht aus drei gleichen Kondensatoren. Berechne die Kapazität je Kondensator in <u>Dreieck</u>- und in <u>Sternschaltung</u> und den Strom, den die Batterie je Außenleiter aufnimmt. Entscheide begründet, welche Schaltung du wählst.</div>
+    <table>
+      <tr><th></th><th class="n">Spannung am Kondensator</th><th class="n">C je Kondensator in µF</th></tr>
+      <tr><td><b>Dreieck (Δ)</b></td><td class="e"></td><td></td></tr>
+      <tr><td><b>Stern (Y)</b></td><td class="e"></td><td></td></tr>
+    </table>
+    <div style="margin:1.2mm 0 .5mm">Leiterstrom der Kondensatorbatterie I<sub>C</sub> = ____________ A</div>
+    <div class="lines"><div></div></div>
+  </div>
+
+  <div class="task">
+    <div class="th"><i>6</i>Nutzen beurteilen<small>ca. 7 min</small></div>
+    <div class="auf">a) Um wie viel Prozent sinken Leiterstrom und Leitungsverluste (P<sub>V</sub> ~ I²) in der Zuleitung? &nbsp;b) Viele Netzbetreiber berechnen Blindarbeit erst, wenn sie <span class="org">mehr als 50 % der Wirkarbeit</span> beträgt. Prüfe für 2&nbsp;000&nbsp;h, ob vor bzw. nach der Kompensation Blindarbeit zu bezahlen ist.</div>
+    <div class="lines"><div></div><div></div><div></div></div>
+  </div>
+
+  <div class="star"><b>⭐ Zusatzaufgabe:</b> Bei Einzelkompensation werden Kondensatoren und Motor gemeinsam geschaltet. Begründe, warum Q<sub>C</sub> nicht größer als etwa 90 % der Leerlauf-Blindleistung des Motors sein darf, und warum Entladewiderstände vorgeschrieben sind.</div>
+
+  <div class="fuss"><span>Motordaten: Beispiel, typisch für 15-kW-Normmotoren · Freigrenze Blindarbeit je Netzbetreiber verschieden</span><span>Seite 2 von 2</span></div>
+</section>
+
+<!-- ================= LÖSUNG (nur #lehrer) ================= -->
+<section class="page loes" id="loesung">
+  <div class="kopf"><span>Ingenieurwissenschaften</span><span>Elektrotechnik · Blindleistungskompensation</span><span>Herr H</span></div>
+  <h1 style="font-size:16pt">Lösungsblatt <span class="lbadge">nur Lehrkraft</span></h1>
+  <div class="sub">Arbeitsblatt Blindleistungskompensation am Drehstromasynchronmotor</div>
+
+  <div class="task"><div class="th"><i>1</i>Fachbegriffe</div>
+    <table class="sol">
+      <tr><th>Größe</th><th>Zeichen</th><th>Einheit</th><th>Bedeutung</th></tr>
+      <tr><td>Wirkleistung</td><td>P</td><td>kW</td><td>Leistung, die in mechanische Arbeit und Wärme umgesetzt wird.</td></tr>
+      <tr><td>Blindleistung</td><td>Q</td><td>kvar</td><td>pendelt zwischen Netz und Magnetfeld des Motors hin und her, verrichtet keine Arbeit, belastet aber die Leitungen.</td></tr>
+      <tr><td>Scheinleistung</td><td>S</td><td>kVA</td><td>geometrische Summe aus P und Q; bestimmt den Strom und damit Leitung, Sicherung, Trafo.</td></tr>
+      <tr><td>Leistungsfaktor</td><td>cos φ</td><td>ohne Einheit</td><td>Anteil der Wirkleistung an der Scheinleistung (P/S).</td></tr>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div class="task sol"><div class="th"><i>2</i>Vor der Kompensation</div>
+      P<sub>zu</sub> = 15 kW / 0,90 = <b>16,67 kW</b><br>
+      S<sub>1</sub> = 16,67 kW / 0,85 = <b>19,61 kVA</b><br>
+      sin φ<sub>1</sub> = √(1 − 0,85²) = 0,527 → <b>φ<sub>1</sub> = 31,8°</b><br>
+      Q<sub>1</sub> = 19,61 · 0,527 = <b>10,33 kvar</b><br>
+      Kontrolle: √3 · 400 V · 28,3 A = 19,61 kVA ✓<br>
+      <span style="color:var(--mut)">Häufiger Fehler: mit P = 15 kW rechnen – das ist die <i>abgegebene</i> Leistung an der Welle.</span>
+      <div class="th" style="margin-top:2.5mm"><i>3</i>Kompensation</div>
+      tan φ<sub>1</sub> = 0,620 · tan φ<sub>2</sub> = 0,329 (φ<sub>2</sub> = 18,2°)<br>
+      Q<sub>C</sub> = 16,67 · (0,620 − 0,329) = <b>4,85 kvar</b><br>
+      Q<sub>2</sub> = 10,33 − 4,85 = <b>5,48 kvar</b><br>
+      S<sub>2</sub> = 16,67 / 0,95 = <b>17,54 kVA</b><br>
+      I<sub>2</sub> = 17 544 VA / (√3 · 400 V) = <b>25,3 A</b>
+    </div>
+    <div class="task"><div class="th"><i>4</i>Leistungsdreieck (1 cm ≙ 2,5 kVA)</div>
+      <svg viewBox="0 0 92 52" width="86mm" font-family="Trebuchet MS,Arial">
+        <defs><pattern id="h5" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#e1e7f0" stroke-width=".25"/></pattern></defs>
+        <rect x="6" y="2" width="85" height="45" fill="url(#h5)" stroke="#c9d5e6" stroke-width=".3"/>
+        <g stroke-width=".7" fill="none">
+          <line x1="6" y1="47" x2="72.7" y2="47" stroke="#1F4E79"/>
+          <line x1="72.7" y1="47" x2="72.7" y2="5.7" stroke="#C55A11"/>
+          <line x1="6" y1="47" x2="72.7" y2="5.7" stroke="#C55A11" stroke-dasharray="1.6 .8"/>
+          <line x1="6" y1="47" x2="72.7" y2="25.1" stroke="#0b5f2e"/>
+          <line x1="75.5" y1="5.7" x2="75.5" y2="25.1" stroke="#7a3db8" stroke-width=".9"/>
+        </g>
+        <g font-size="2.8">
+          <text x="36" y="50.5" fill="#1F4E79">P = 16,67 kW · 6,67 cm</text>
+          <text x="61.5" y="38" fill="#0b5f2e" text-anchor="end">Q₂ 2,19 cm</text>
+          <text x="77" y="16" fill="#7a3db8">Q꜀ 1,94 cm</text>
+          <text x="77" y="36" fill="#C55A11">Q₁ 4,13 cm</text>
+          <text x="23" y="24" fill="#C55A11">S₁ = 7,84 cm</text>
+          <text x="30" y="40.5" fill="#0b5f2e">S₂ = 7,02 cm</text>
+          <text x="16" y="45.5" fill="#333">φ₂</text><text x="13" y="40.5" fill="#333">φ₁</text>
+        </g>
+      </svg>
+      <div class="sol" style="font-size:8.8pt">Längen: P 6,67 cm · Q<sub>1</sub> 4,13 cm · Q<sub>C</sub> 1,94 cm · Q<sub>2</sub> 2,19 cm. Q<sub>C</sub> wirkt der induktiven Blindleistung entgegen und verkürzt den Q-Schenkel; P bleibt unverändert.</div>
+    </div>
+  </div>
+
+  <div class="task sol"><div class="th"><i>5</i>Kondensatoren (ω = 314,16 s⁻¹)</div>
+    <table class="sol">
+      <tr><th></th><th class="n">Spannung am Kondensator</th><th class="n">C je Kondensator</th><th>Rechnung</th></tr>
+      <tr><td><b>Dreieck</b></td><td class="n">400 V</td><td class="n"><b>32,2 µF</b></td><td>4 850 var / (3 · 314,16 s⁻¹ · (400 V)²)</td></tr>
+      <tr><td><b>Stern</b></td><td class="n">230 V</td><td class="n"><b>96,5 µF</b></td><td>4 850 var / (314,16 s⁻¹ · (400 V)²) – dreimal so groß</td></tr>
+    </table>
+    I<sub>C</sub> = Q<sub>C</sub> / (√3 · U) = 4 850 var / 692,8 V ≈ <b>7,0 A</b> je Außenleiter. Je Kondensator 1,62 kvar.<br>
+    Wahl: <b>Dreieck</b> – nur ein Drittel der Kapazität nötig, also kleinere und günstigere Kondensatoren; die Bemessungsspannung muss ≥ 400 V sein (üblich 440 V).
+  </div>
+
+  <div class="task sol"><div class="th"><i>6</i>Nutzen</div>
+    a) Strom: (28,3 − 25,3) / 28,3 ≈ <b>10,5 %</b> weniger. Verluste: (25,3 / 28,3)² = 0,80 → <b>rund 20 %</b> weniger Leitungsverluste.<br>
+    b) Wirkarbeit W = 16,67 kW · 2 000 h = 33 333 kWh → Freigrenze 16 667 kvarh.<br>
+    vorher: W<sub>q</sub> = 10,33 kvar · 2 000 h = 20 660 kvarh &gt; Freigrenze → <b>≈ 4 000 kvarh kostenpflichtig</b> (tan φ<sub>1</sub> = 0,62 &gt; 0,5).<br>
+    nachher: W<sub>q</sub> = 5,48 kvar · 2 000 h = 10 960 kvarh &lt; Freigrenze → <b>keine Blindarbeit zu bezahlen</b> (tan φ<sub>2</sub> = 0,33 &lt; 0,5, d. h. cos φ &gt; 0,89).
+  </div>
+
+  <div class="star sol"><b>⭐ Zusatz:</b> Im Leerlauf und bei Teillast braucht der Motor fast dieselbe Magnetisierungs-Blindleistung, aber viel weniger Wirkleistung. Ist Q<sub>C</sub> zu groß, wird die Anlage kapazitiv überkompensiert. Nach dem Abschalten kann der auslaufende Motor zusammen mit den Kondensatoren als Generator selbst erregt werden und gefährliche Überspannungen erzeugen. Deshalb ist Q<sub>C</sub> ≈ 0,9 · Q<sub>Leerlauf</sub> ein Richtwert. Entladewiderstände entladen die Kondensatoren nach dem Abschalten (Schutz vor elektrischem Schlag bei Arbeiten an der Anlage, Schutz beim Wiedereinschalten).</div>
+
+  <div class="fuss"><span>Lösungsblatt · nur für die Lehrkraft</span><span>Lösung</span></div>
+</section>
+
+<script>
+(function(){
+  function check(){
+    var on = /^#lehrer/i.test(location.hash) && (!window.LWGate || window.LWGate.unlocked());
+    document.documentElement.classList.toggle("lehrer", on);
+    var h = document.getElementById("hint");
+    if (h) h.textContent = on ? "Lehrkraft-Ansicht: Lösungsblatt wird als Seite 3 mitgedruckt" : "Tipp: Im Druckfenster „Als PDF speichern“ wählen · Ränder: keine";
+  }
+  window.addEventListener("hashchange", check);
+  window.addEventListener("load", check);
+  setTimeout(check, 400); setTimeout(check, 1500);
+})();
+</script>
+</body>
+</html>
